@@ -172,6 +172,14 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Keyboard focus fallback (WCAG 2.4.7). Components that draw their own
+     ring use focus-visible:outline-hidden, which hides this outline normally
+     but shows a system-coloured outline in forced-colors (high contrast). */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
   /* MAUI / mobile: prevent tap highlight */
   button, [role="button"] {
     -webkit-tap-highlight-color: transparent;

@@ -48,7 +48,7 @@
          role="application"
          aria-label="@(AriaLabel ?? "Calendar. Use the arrow keys to move and Enter to select.")"
          aria-disabled="@(Enabled ? null : "true")"
-         class="@($"flex gap-6 p-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring {(Orientation == CalendarOrientation.Vertical ? "flex-col" : "flex-wrap justify-center")} {(Enabled ? "" : "pointer-events-none opacity-50")}")"
+         class="@($"flex gap-6 p-3 outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring {(Orientation == CalendarOrientation.Vertical ? "flex-col" : "flex-wrap justify-center")} {(Enabled ? "" : "pointer-events-none opacity-50")}")"
          @onkeydown="OnKeyDownAsync"
          @onfocus="() => _gridFocused = true"
          @onblur="() => _gridFocused = false"

@@ -15,7 +15,7 @@
                 @if (!Disabled && !ReadOnly)
                 {
                     <button type="button"
-                            class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                             aria-label="@($"Remove {current}")"
                             @onclick="() => RemoveAsync(current)"
                             @onclick:stopPropagation="true">
@@ -32,7 +32,7 @@
         <input @ref="_input"
                id="@Id"
                type="text"
-               class="h-7 min-w-[6rem] flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+               class="h-7 min-w-[6rem] flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed"
                placeholder="@(_tags.Count == 0 ? Placeholder : null)"
                disabled="@Disabled"
                aria-label="@(AriaLabel ?? Placeholder ?? "Add tag")"

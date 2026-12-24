@@ -21,7 +21,7 @@
                 </svg>
                 <input type="text"
                        class="h-8 w-full rounded-md border border-input bg-background pl-8 pr-8 text-sm
-                              placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
+                              placeholder:text-muted-foreground/60 focus:outline-hidden focus:ring-2 focus:ring-ring transition-shadow"
                        placeholder="Search all columns…"
                        value="@_globalSearch"
                        @oninput="OnGlobalSearch" />
@@ -189,7 +189,7 @@
                                 <div class="relative">
                                     <input type="text"
                                            class="h-6 w-full rounded border border-input bg-muted/30 px-2 pr-6 text-xs
-                                                  placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-ring focus:bg-background transition-colors"
+                                                  placeholder:text-muted-foreground/50 focus:outline-hidden focus:ring-1 focus:ring-ring focus:bg-background transition-colors"
                                            placeholder="@col.Title…"
                                            value="@filterVal"
                                            @oninput="@(e => SetColumnFilter(capturedKey, e.Value?.ToString() ?? ""))" />
@@ -302,7 +302,7 @@
 
             <div class="flex items-center gap-1.5">
                 <!-- Page size -->
-                <select class="rounded border border-input bg-background px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-ring mr-2"
+                <select class="rounded border border-input bg-background px-2 py-1 text-xs focus:outline-hidden focus:ring-1 focus:ring-ring mr-2"
                         value="@_pageSize"
                         @onchange="OnPageSizeChange">
                     <option value="10">10 / page</option>

@@ -60,12 +60,12 @@
                 @if (Step == 0.5m)
                 {
                     <button type="button"
-                            class="absolute inset-y-0 left-0 w-1/2 focus:outline-none"
+                            class="absolute inset-y-0 left-0 w-1/2 focus:outline-hidden"
                             aria-label="@((decimal)pos - 0.5m) of @Max"
                             @onmouseenter="() => _hovered = pos - 0.5m"
                             @onclick="() => SetValue(pos - 0.5m)" />
                     <button type="button"
-                            class="absolute inset-y-0 right-0 w-1/2 focus:outline-none"
+                            class="absolute inset-y-0 right-0 w-1/2 focus:outline-hidden"
                             aria-label="@pos of @Max"
                             @onmouseenter="() => _hovered = (decimal)pos"
                             @onclick="() => SetValue((decimal)pos)" />
@@ -73,7 +73,7 @@
                 else
                 {
                     <button type="button"
-                            class="absolute inset-0 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            class="absolute inset-0 rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                             aria-label="@pos of @Max"
                             @onmouseenter="() => _hovered = (decimal)pos"
                             @onclick="() => SetValue((decimal)pos)" />

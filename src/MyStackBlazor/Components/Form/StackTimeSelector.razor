@@ -22,7 +22,7 @@
                  tabindex="0"
                  aria-label="@column.Label"
                  aria-activedescendant="@($"{listId}-{column.Values.IndexOf(selected)}")"
-                 class="h-48 w-14 overflow-y-auto overscroll-contain rounded-md border p-1 outline-none [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-ring"
+                 class="h-48 w-14 overflow-y-auto overscroll-contain rounded-md border p-1 outline-hidden [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-ring"
                  @onkeydown="e => OnKeyDownAsync(columnIndex, e)">
                 @for (var i = 0; i < column.Values.Count; i++)
                 {

@@ -12,7 +12,7 @@
             {
                 var b = btn;
                 <button type="button"
-                        class="flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        class="flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                         aria-label="@b.Label"
                         title="@b.Label"
                         @onclick="() => ApplyFormat(b.Before, b.After, b.Default)">
@@ -53,7 +53,7 @@
         {
             <textarea id="@_id"
                       @ref="_textareaEl"
-                      class="flex-1 resize-none bg-transparent p-3 font-mono text-sm leading-relaxed placeholder:text-muted-foreground focus-visible:outline-none"
+                      class="flex-1 resize-none bg-transparent p-3 font-mono text-sm leading-relaxed placeholder:text-muted-foreground focus-visible:outline-hidden"
                       style="min-height:@(Rows * 1.5)rem"
                       placeholder="@(Placeholder ?? "Write markdown here…")"
                       spellcheck="false"

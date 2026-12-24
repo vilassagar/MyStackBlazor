@@ -22,7 +22,7 @@
          aria-labelledby="@(Label is null ? null : $"{_uid}-label")"
          aria-disabled="@(Enabled ? null : "true")"
          aria-activedescendant="@(_focused >= 0 ? $"{_uid}-{_focused}" : null)"
-         class="@($"inline-grid gap-1 rounded-md p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring {(Enabled ? "" : "pointer-events-none opacity-50")}")"
+         class="@($"inline-grid gap-1 rounded-md p-0.5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring {(Enabled ? "" : "pointer-events-none opacity-50")}")"
          style="@($"grid-template-columns:repeat({EffectiveColumns}, {TileWidth})")"
          @onkeydown="OnKeyDownAsync"
          @onfocus="OnFocus"

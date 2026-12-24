@@ -15,7 +15,7 @@
                     var isLast   = idx == _steps.Count - 1;
 
                     <button type="button"
-                            class="@GetIndicatorClass(isActive, isDone) flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            class="@GetIndicatorClass(isActive, isDone) flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2 text-sm font-medium transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                             disabled="@(Linear && idx > _currentStep)"
                             @onclick="() => GoToStep(idx)">
                         @if (isDone)
@@ -83,7 +83,7 @@
 
                 <div class="flex @(isLast ? "" : "flex-1") items-center">
                     <button type="button"
-                            class="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                            class="flex items-center gap-2 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded"
                             disabled="@(Linear && idx > _currentStep)"
                             @onclick="() => GoToStep(idx)">
                         <span class="@GetIndicatorClass(isActive, isDone) flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2 text-sm font-medium transition-colors">

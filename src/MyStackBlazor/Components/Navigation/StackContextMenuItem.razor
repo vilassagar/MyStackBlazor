@@ -16,7 +16,7 @@
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
     private string ComputedClass =>
-        $"relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none " +
+        $"relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-hidden " +
         $"{(Disabled ? "pointer-events-none opacity-50" : "hover:bg-accent hover:text-accent-foreground")} " +
         $"{(Destructive ? "text-destructive" : "")} {Class}".Trim();
 }

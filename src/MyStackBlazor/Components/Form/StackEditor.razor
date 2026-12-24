@@ -50,7 +50,7 @@
              hidden="@_htmlView"></div>
         @if (_htmlView)
         {
-            <textarea aria-label="HTML source" class="h-full w-full resize-none bg-background p-3 font-mono text-xs outline-none"
+            <textarea aria-label="HTML source" class="h-full w-full resize-none bg-background p-3 font-mono text-xs outline-hidden"
                       @bind="_source" @bind:event="oninput"></textarea>
         }
     </div>
@@ -354,12 +354,12 @@
         "flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40 " +
         (active ? "bg-accent text-foreground" : "");
 
-    private const string SelectCls = "h-7 rounded border border-input bg-background px-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
-    private const string InputCls = "mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    private const string SelectCls = "h-7 rounded border border-input bg-background px-1.5 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
+    private const string InputCls = "mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
     // Content typography (Tailwind preflight removes default list/heading styles).
     private const string ContentCls =
-        "min-h-full p-3 text-sm leading-relaxed outline-none " +
+        "min-h-full p-3 text-sm leading-relaxed outline-hidden " +
         "[&.ms-empty]:before:pointer-events-none [&.ms-empty]:before:text-muted-foreground [&.ms-empty]:before:content-[attr(data-placeholder)] " +
         "[&_h1]:my-2 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:my-2 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:my-2 [&_h3]:text-lg [&_h3]:font-semibold " +
         "[&_h4]:font-semibold [&_h5]:font-semibold [&_h6]:font-semibold [&_p]:my-1 " +

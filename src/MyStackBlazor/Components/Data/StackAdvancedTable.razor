@@ -17,7 +17,7 @@
                 </svg>
                 <input type="text"
                        placeholder="@SearchPlaceholder"
-                       class="flex h-9 w-full rounded-md border border-input bg-background pl-8 pr-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                       class="flex h-9 w-full rounded-md border border-input bg-background pl-8 pr-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                        @bind="_searchText"
                        @bind:event="oninput" />
             </div>
@@ -27,7 +27,7 @@
         {
             <button type="button"
                     aria-expanded="@_showFilterPanel.ToString().ToLower()"
-                    class="inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    class="inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium shadow-sm hover:bg-muted transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                     @onclick="() => _showFilterPanel = !_showFilterPanel">
                 <svg class="h-4 w-4 text-muted-foreground" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
@@ -120,7 +120,7 @@
                         var colType = GetColumnDataType(r.ColumnKey);
                         <div class="flex flex-wrap items-center gap-2">
 
-                            <select class="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring min-w-[140px]"
+                            <select class="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring min-w-[140px]"
                                     value="@r.ColumnKey"
                                     @onchange="e => OnRuleColumnChanged(r, e.Value?.ToString())">
                                 <option value="">— Column —</option>
@@ -132,7 +132,7 @@
 
                             @if (!string.IsNullOrEmpty(r.ColumnKey))
                             {
-                                <select class="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring min-w-[160px]"
+                                <select class="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring min-w-[160px]"
                                         value="@((int)r.Operator)"
                                         @onchange="e => OnRuleOperatorChanged(r, e.Value?.ToString())">
                                     @foreach (var op in GetOperatorsForType(colType))
@@ -145,13 +145,13 @@
                                 {
                                     <input type="@GetInputType(colType)"
                                            placeholder="From"
-                                           class="h-8 w-32 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                           class="h-8 w-32 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                                            value="@r.Value"
                                            @onchange="e => { r.Value = e.Value?.ToString() ?? string.Empty; _currentPage = 1; StateHasChanged(); }" />
                                     <span class="text-xs text-muted-foreground">and</span>
                                     <input type="@GetInputType(colType)"
                                            placeholder="To"
-                                           class="h-8 w-32 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                           class="h-8 w-32 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                                            value="@r.Value2"
                                            @onchange="e => { r.Value2 = e.Value?.ToString() ?? string.Empty; _currentPage = 1; StateHasChanged(); }" />
                                 }
@@ -159,7 +159,7 @@
                                 {
                                     <input type="@GetInputType(colType)"
                                            placeholder="Value…"
-                                           class="h-8 w-40 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                           class="h-8 w-40 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                                            value="@r.Value"
                                            @oninput="e => { r.Value = e.Value?.ToString() ?? string.Empty; _currentPage = 1; StateHasChanged(); }" />
                                 }
