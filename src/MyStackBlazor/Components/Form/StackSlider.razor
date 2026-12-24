@@ -1,7 +1,7 @@
 @namespace MyStackBlazor.Components.Form
 
-<div class="@($"relative flex w-full touch-none select-none items-center {Class}".Trim())">
-    <div class="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary">
+<div class="@($"relative flex min-h-6 w-full touch-none select-none items-center {Class}".Trim())">
+    <div class="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary" aria-hidden="true">
         <div class="absolute h-full bg-primary" style="width: @(Percent)%"></div>
     </div>
     <input type="range"
@@ -10,10 +10,12 @@
            step="@Step"
            value="@Value"
            disabled="@Disabled"
-           class="absolute w-full opacity-0 cursor-pointer h-2"
+           class="peer absolute h-6 w-full cursor-pointer opacity-0"
            @oninput="OnInput"
            @attributes="AdditionalAttributes" />
-    <div class="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 absolute"
+    @* The visible thumb is decorative; focus lives on the transparent range input before it. *@
+    <div aria-hidden="true"
+         class="pointer-events-none absolute block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-disabled:opacity-50"
          style="left: calc(@(Percent)% - 10px)">
     </div>
 </div>

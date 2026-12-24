@@ -3,7 +3,9 @@
 <div class="@($"border-b {Class}".Trim())" @attributes="AdditionalAttributes">
     <h3 class="flex">
         <button type="button"
+                id="@_buttonId"
                 aria-expanded="@IsOpen.ToString().ToLower()"
+                aria-controls="@_panelId"
                 class="flex flex-1 items-center justify-between py-4 font-medium transition-all hover:underline"
                 @onclick="Toggle">
             @Title
@@ -15,7 +17,9 @@
             </svg>
         </button>
     </h3>
-    <div style="display:grid; grid-template-rows:@(IsOpen ? "1fr" : "0fr"); transition:grid-template-rows 200ms ease-out;">
+    @* inert keeps collapsed content out of the tab order and the accessibility tree *@
+    <div id="@_panelId" role="region" aria-labelledby="@_buttonId" inert="@(!IsOpen)"
+         style="display:grid; grid-template-rows:@(IsOpen ? "1fr" : "0fr"); transition:grid-template-rows 200ms ease-out;">
         <div style="overflow:hidden;">
             <div class="overflow-hidden pb-4 pt-0 text-sm">
                 @ChildContent
@@ -31,6 +35,9 @@
     [Parameter] public string? Value { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private readonly string _buttonId = $"msb-acc-{Guid.NewGuid():N}";
+    private string _panelId => _buttonId + "-panel";
 
     private bool IsOpen => Parent?.IsOpen(Value) ?? false;
 
