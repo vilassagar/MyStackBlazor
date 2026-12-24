@@ -48,7 +48,7 @@
                 _       => "underline",
             };
             var disabled = Disabled ? "pointer-events-none opacity-50" : "";
-            return $"underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm {color} {underline} {disabled} {Class}".Trim();
+            return $"underline-offset-4 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-sm {color} {underline} {disabled} {Class}".Trim();
         }
     }
 }

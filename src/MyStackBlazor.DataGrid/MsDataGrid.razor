@@ -19,7 +19,7 @@
         <div class="flex items-center gap-2 flex-1 min-w-0">
             <div class="relative max-w-xs flex-1">
                 <input type="search"
-                       class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                       class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                        placeholder="@Labels.SearchPlaceholder"
                        aria-label="Search grid"
                        value="@_state.SearchTerm"
@@ -97,7 +97,7 @@
                             @if (ViewsChanged.HasDelegate)
                             {
                                 <div class="flex gap-2 border-t border-border p-2">
-                                    <input class="min-w-0 flex-1 rounded border border-input bg-background px-2 py-1 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    <input class="min-w-0 flex-1 rounded border border-input bg-background px-2 py-1 text-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                                            placeholder="@Labels.ViewNamePlaceholder"
                                            aria-label="@Labels.ViewNamePlaceholder"
                                            @bind="_newViewName" @bind:event="oninput"
@@ -227,7 +227,7 @@
                     @if (col.Filterable)
                     {
                         <input type="search"
-                               class="w-full rounded border border-input bg-muted/30 px-2 py-1 text-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                               class="w-full rounded border border-input bg-muted/30 px-2 py-1 text-xs placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                                placeholder="Filter…"
                                aria-label="@($"Filter by {col.Title}")"
                                value="@(_filterInputs.TryGetValue(col.Field, out var fv) ? fv : "")"
@@ -930,7 +930,7 @@
                 var editVal = GetEditValue(row, col);
                 __b.OpenElement(seq++, "input");
                 __b.AddAttribute(seq++, "class",
-                    "w-full rounded border border-input bg-background px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring");
+                    "w-full rounded border border-input bg-background px-2 py-1 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring");
                 __b.AddAttribute(seq++, "type", MenuInputType(col));
                 __b.AddAttribute(seq++, "value", editVal);
                 __b.AddAttribute(seq++, "oninput",
@@ -944,7 +944,7 @@
                 // Cell edit: active input
                 __b.OpenElement(seq++, "input");
                 __b.AddAttribute(seq++, "class",
-                    "w-full rounded border border-input bg-background px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring");
+                    "w-full rounded border border-input bg-background px-2 py-1 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring");
                 __b.AddAttribute(seq++, "type", MenuInputType(col));
                 __b.AddAttribute(seq++, "value", _cellEditValue);
                 __b.AddAttribute(seq++, "oninput",

@@ -127,7 +127,7 @@
                            type="text"
                            role="searchbox"
                            autocomplete="off"
-                           class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                           class="min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
                            placeholder="@FilterPlaceholder"
                            aria-label="@FilterPlaceholder"
                            aria-controls="@ListId"
@@ -1142,7 +1142,7 @@
 
     private string TriggerCls =>
         "flex w-full select-none items-center justify-between gap-2 text-left ring-offset-background transition-colors " +
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 " +
+        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 " +
         $"{SizeCls} {RoundedCls} {FillCls} " +
         (_open ? "ring-2 ring-ring ring-offset-2 " : "") +
         (IsDisabled ? "cursor-not-allowed opacity-50 " : ReadOnly ? "cursor-default " : "cursor-pointer hover:border-ring/50 ") +
@@ -1189,7 +1189,7 @@
             DropDownListTheme.Size.Large => "px-3 py-2 text-base",
             _                            => "px-2 py-1.5 text-sm",
         };
-        return "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm outline-none transition-colors " +
+        return "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm outline-hidden transition-colors " +
                $"{padding} " +
                (selected ? "bg-primary/10 font-medium text-primary " : "") +
                (focused ? "bg-accent text-accent-foreground " : "hover:bg-accent hover:text-accent-foreground ") +

@@ -198,7 +198,7 @@ public abstract class DatePickerBase<T> : ComponentBase
         PopupClass;
 
     protected const string ToggleButtonCls =
-        "flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+        "flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
     protected const string FooterButtonCls = "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent";
     protected const string PrimaryFooterButtonCls = "rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90";

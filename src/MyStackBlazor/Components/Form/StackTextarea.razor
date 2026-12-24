@@ -193,7 +193,7 @@
     }
 
     private string TextAreaCls =>
-        "min-h-[56px] min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed " +
+        "min-h-[56px] min-w-0 flex-1 bg-transparent outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed " +
         (IsAutoSize ? "resize-none overflow-hidden" : ResizeMode switch
         {
             TextAreaResizeMode.None       => "resize-none",

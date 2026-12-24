@@ -38,7 +38,7 @@
         <div class="flex flex-col items-center gap-2 py-4 text-sm text-muted-foreground" role="alert">
             <span>@ErrorText</span>
             <button type="button"
-                    class="rounded-md border border-input px-3 py-1 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    class="rounded-md border border-input px-3 py-1 text-xs font-medium hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     @onclick="LoadMoreAsync">
                 Retry
             </button>
@@ -53,7 +53,7 @@
         @* Keyboard / no-IntersectionObserver fallback *@
         <div class="flex justify-center py-3">
             <button type="button"
-                    class="rounded-md px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    class="rounded-md px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     @onclick="LoadMoreAsync">
                 @LoadMoreText
             </button>
