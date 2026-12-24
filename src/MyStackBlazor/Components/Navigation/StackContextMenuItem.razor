@@ -2,12 +2,16 @@
 
 <div class="@ComputedClass"
      role="menuitem"
-     @onclick="OnClick"
+     tabindex="-1"
+     aria-disabled="@(Disabled ? "true" : null)"
+     @onclick="Activate"
+     @onkeydown="OnKeyDown"
      @attributes="AdditionalAttributes">
     @ChildContent
 </div>
 
 @code {
+    [CascadingParameter] public StackContextMenu? Menu { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public bool Destructive { get; set; }
@@ -17,6 +21,20 @@
 
     private string ComputedClass =>
         $"relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-hidden " +
+        $"focus:bg-accent focus:text-accent-foreground " +
         $"{(Disabled ? "pointer-events-none opacity-50" : "hover:bg-accent hover:text-accent-foreground")} " +
         $"{(Destructive ? "text-destructive" : "")} {Class}".Trim();
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key is "Enter" or " ") await Activate();
+    }
+
+    // Choosing an item closes the menu and returns focus, then runs the item's action.
+    private async Task Activate()
+    {
+        if (Disabled) return;
+        Menu?.Close();
+        await OnClick.InvokeAsync();
+    }
 }

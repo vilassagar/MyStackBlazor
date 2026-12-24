@@ -1,6 +1,14 @@
 @namespace MyStackBlazor.Components.Overlays
+@implements IDisposable
 
-<div class="relative inline-block @Class" @onmouseenter="Show" @onmouseleave="Hide">
+@* Opens on hover and on keyboard focus, stays open while the pointer or focus is inside the card,
+   and closes on Escape (WCAG 1.4.13: dismissible, hoverable, persistent). *@
+<div class="relative inline-block @Class"
+     @onmouseenter="Show"
+     @onmouseleave="HideSoon"
+     @onfocusin="Show"
+     @onfocusout="HideSoon"
+     @onkeydown="OnKeyDown">
     @Trigger
     @if (_visible)
     {
@@ -15,7 +23,35 @@
     [Parameter] public RenderFragment? Content { get; set; }
     [Parameter] public string? Class { get; set; }
 
+    private CancellationTokenSource? _hideCts;
     private bool _visible;
-    private void Show() => _visible = true;
-    private void Hide() => _visible = false;
+
+    private void Show()
+    {
+        _hideCts?.Cancel();
+        _visible = true;
+    }
+
+    // The delay lets the pointer cross onto the card, and lets focus move from the trigger
+    // to a link inside the card, without the card closing first.
+    private async Task HideSoon()
+    {
+        _hideCts?.Cancel();
+        var cts = _hideCts = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(150, cts.Token);
+            _visible = false;
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key != "Escape") return;
+        _hideCts?.Cancel();
+        _visible = false;
+    }
+
+    public void Dispose() => _hideCts?.Cancel();
 }

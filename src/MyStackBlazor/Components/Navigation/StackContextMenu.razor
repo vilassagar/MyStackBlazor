@@ -1,31 +1,89 @@
 @namespace MyStackBlazor.Components.Navigation
+@inject IJSRuntime JS
 
-<div class="relative" @oncontextmenu="OnContextMenu" @oncontextmenu:preventDefault="true">
-    @ChildContent
+@* Opens on right-click and on the keyboard (Shift+F10 or the Menu key fire contextmenu on the
+   focused element). Focus moves to the first item; arrows, Home and End move; Escape closes and
+   returns focus to where it was; Tab closes. *@
+<CascadingValue Value="this">
+    <div class="relative" @oncontextmenu="OnContextMenu" @oncontextmenu:preventDefault="true">
+        @ChildContent
 
-    @if (_isOpen)
-    {
-        <div class="fixed z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-fade-in"
-             style="top:@(_y)px;left:@(_x)px;">
-            @MenuContent
-        </div>
-        <div class="fixed inset-0 z-40" aria-hidden="true" @onclick="Close"></div>
-    }
-</div>
+        @if (_isOpen)
+        {
+            <div @ref="_menu"
+                 role="menu"
+                 aria-orientation="vertical"
+                 class="fixed z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-fade-in"
+                 style="top:@(_y)px;left:@(_x)px;"
+                 @onkeydown="OnMenuKeyDown">
+                @MenuContent
+            </div>
+            <div class="fixed inset-0 z-40" aria-hidden="true" @onclick="() => Close(restoreFocus: false)"></div>
+        }
+    </div>
+</CascadingValue>
 
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public RenderFragment? MenuContent { get; set; }
 
+    private static readonly string[] MenuKeys = ["ArrowDown", "ArrowUp", "Home", "End", " "];
+    private readonly string _id = $"msb-ctx-{Guid.NewGuid():N}";
+    private ElementReference _menu;
     private bool _isOpen;
+    private bool _focusPending;
+    private bool _restorePending;
     private double _x, _y;
 
-    private void OnContextMenu(MouseEventArgs e)
+    private async Task OnContextMenu(MouseEventArgs e)
     {
+        if (!_isOpen) await TryJsAsync("MyStackBlazor.focusSave", _id);
         _x = e.ClientX;
         _y = e.ClientY;
         _isOpen = true;
+        _focusPending = true;
     }
 
-    private void Close() => _isOpen = false;
+    private async Task OnMenuKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "Escape": Close(restoreFocus: true); break;
+            case "Tab": Close(restoreFocus: false); break;
+            case "ArrowDown" or "ArrowUp" or "Home" or "End":
+                await TryJsAsync("MyStackBlazor.menuFocus", _menu, e.Key);
+                break;
+        }
+    }
+
+    internal void Close() => Close(restoreFocus: true);
+
+    private void Close(bool restoreFocus)
+    {
+        if (!_isOpen) return;
+        _isOpen = false;
+        _restorePending = restoreFocus;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_isOpen && _focusPending)
+        {
+            _focusPending = false;
+            await TryJsAsync("MyStackBlazor.dropDownPreventKeys", _menu, MenuKeys);
+            await TryJsAsync("MyStackBlazor.menuFocus", _menu, "first");
+        }
+        else if (!_isOpen && _restorePending)
+        {
+            _restorePending = false;
+            await TryJsAsync("MyStackBlazor.focusRestore", _id);
+        }
+    }
+
+    private async Task TryJsAsync(string identifier, params object[] args)
+    {
+        try { await JS.InvokeAsync<object?>(identifier, args); }
+        catch { /* JS not loaded or prerendering. */ }
+    }
 }

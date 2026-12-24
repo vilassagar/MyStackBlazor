@@ -1,18 +1,31 @@
 @namespace MyStackBlazor.Components.Navigation
+@inject IJSRuntime JS
+@implements IDisposable
 
 <div class="relative">
-    <button type="button"
+    <button @ref="_button"
+            type="button"
             role="menuitem"
-            aria-haspopup="true"
+            aria-haspopup="menu"
             aria-expanded="@IsActive.ToString().ToLower()"
-            class="@($"flex cursor-default select-none items-center rounded-sm px-3 py-1.5 text-sm font-medium outline-hidden {(IsActive ? "bg-accent text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground")} {Class}".Trim())"
-            @onclick="Toggle">
+            aria-controls="@(IsActive ? _menuId : null)"
+            tabindex="@(Bar?.IsTabStop(this) ?? true ? 0 : -1)"
+            class="@($"flex cursor-default select-none items-center rounded-sm px-3 py-1.5 text-sm font-medium outline-hidden focus-visible:ring-2 focus-visible:ring-ring {(IsActive ? "bg-accent text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground")} {Class}".Trim())"
+            @onclick="Toggle"
+            @onkeydown="OnButtonKeyDown">
         @Label
     </button>
     @if (IsActive)
     {
-        <div class="absolute left-0 top-full z-50 min-w-[12rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-fade-in mt-1">
-            @ChildContent
+        <div @ref="_menu"
+             id="@_menuId"
+             role="menu"
+             aria-label="@Label"
+             class="absolute left-0 top-full z-50 min-w-[12rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-fade-in mt-1"
+             @onkeydown="OnMenuKeyDown">
+            <CascadingValue Value="this" IsFixed="true">
+                @ChildContent
+            </CascadingValue>
         </div>
     }
 </div>
@@ -23,12 +36,106 @@
     [Parameter] public string? Label { get; set; }
     [Parameter] public string? Class { get; set; }
 
+    private static readonly string[] MenuKeys = ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End", " "];
     private string _id = Guid.NewGuid().ToString("N")[..8];
+    private string _menuId => $"msb-menubar-{_id}";
+    private ElementReference _button;
+    private ElementReference _menu;
+    private bool _focusFirst;
+    private bool _focusLast;
+    private bool _keysBound;
+
+    internal string Id => _id;
     private bool IsActive => Bar?.IsActive(_id) ?? false;
+
+    protected override void OnInitialized() => Bar?.Register(this);
+
+    internal void FocusFirstItemAfterRender() => _focusFirst = true;
+
+    internal async Task FocusButtonAsync()
+    {
+        try { await _button.FocusAsync(); }
+        catch { /* Not rendered yet or prerendering. */ }
+    }
+
+    // Called by an item inside this menu after it runs its action.
+    internal async Task CloseFromItemAsync()
+    {
+        if (IsActive) Bar?.SetActive(_id);
+        await FocusButtonAsync();
+    }
 
     private void Toggle()
     {
+        var wasOpen = IsActive;
         Bar?.SetActive(_id);
+        if (!wasOpen) _focusFirst = true;
         StateHasChanged();
     }
+
+    private async Task OnButtonKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowRight" or "ArrowLeft" or "Home" or "End":
+                if (Bar is not null) await Bar.MoveAsync(this, e.Key);
+                break;
+            case "ArrowDown" or "ArrowUp":
+                if (!IsActive) Bar?.SetActive(_id);
+                _focusFirst = e.Key == "ArrowDown";
+                _focusLast = e.Key == "ArrowUp";
+                StateHasChanged();
+                break;
+            case "Escape" when IsActive:
+                Bar?.SetActive(_id);
+                break;
+        }
+    }
+
+    private async Task OnMenuKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown" or "ArrowUp" or "Home" or "End":
+                await TryJsAsync("MyStackBlazor.menuFocus", _menu, e.Key);
+                break;
+            case "ArrowRight" or "ArrowLeft":
+                if (Bar is not null) await Bar.MoveAsync(this, e.Key);
+                break;
+            case "Escape":
+                await CloseFromItemAsync();
+                break;
+            case "Tab":
+                Bar?.CloseAll();
+                break;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsActive)
+        {
+            _keysBound = false;
+            return;
+        }
+        if (!_keysBound)
+        {
+            _keysBound = true;
+            await TryJsAsync("MyStackBlazor.dropDownPreventKeys", _menu, MenuKeys);
+        }
+        if (_focusFirst || _focusLast)
+        {
+            var where = _focusLast ? "last" : "first";
+            _focusFirst = _focusLast = false;
+            await TryJsAsync("MyStackBlazor.menuFocus", _menu, where);
+        }
+    }
+
+    private async Task TryJsAsync(string identifier, params object[] args)
+    {
+        try { await JS.InvokeAsync<object?>(identifier, args); }
+        catch { /* JS not loaded or prerendering. */ }
+    }
+
+    public void Dispose() => Bar?.Unregister(this);
 }

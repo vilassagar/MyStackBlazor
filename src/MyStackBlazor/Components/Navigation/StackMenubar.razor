@@ -1,5 +1,7 @@
 @namespace MyStackBlazor.Components.Navigation
 
+@* WAI-ARIA menubar: one tab stop; Left, Right, Home and End move between menus (and switch the
+   open menu when one is open); Down Arrow, Enter or Space opens a menu on its first item. *@
 <CascadingValue Value="this">
     <div role="menubar"
          class="@($"flex h-10 items-center space-x-1 rounded-md border bg-background p-1 {Class}".Trim())"
@@ -13,7 +15,22 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
+    private readonly List<StackMenubarMenu> _menus = new();
+    private StackMenubarMenu? _tabStop;
     private string? _activeMenu;
+
+    internal void Register(StackMenubarMenu menu)
+    {
+        if (!_menus.Contains(menu)) _menus.Add(menu);
+    }
+
+    internal void Unregister(StackMenubarMenu menu)
+    {
+        _menus.Remove(menu);
+        if (_tabStop == menu) _tabStop = null;
+    }
+
+    internal bool IsTabStop(StackMenubarMenu menu) => (_tabStop ?? _menus.FirstOrDefault()) == menu;
 
     internal bool IsActive(string? menu) => _activeMenu == menu;
 
@@ -27,5 +44,35 @@
     {
         _activeMenu = null;
         StateHasChanged();
+    }
+
+    internal async Task MoveAsync(StackMenubarMenu from, string key)
+    {
+        if (_menus.Count == 0) return;
+        var i = Math.Max(0, _menus.IndexOf(from));
+        var next = key switch
+        {
+            "ArrowRight" => (i + 1) % _menus.Count,
+            "ArrowLeft" => (i - 1 + _menus.Count) % _menus.Count,
+            "Home" => 0,
+            "End" => _menus.Count - 1,
+            _ => -1
+        };
+        if (next < 0) return;
+
+        var target = _menus[next];
+        _tabStop = target;
+        if (_activeMenu is not null)
+        {
+            // A menu was open: open the neighbour instead, on its first item.
+            _activeMenu = target.Id;
+            target.FocusFirstItemAfterRender();
+            StateHasChanged();
+        }
+        else
+        {
+            StateHasChanged();
+            await target.FocusButtonAsync();
+        }
     }
 }

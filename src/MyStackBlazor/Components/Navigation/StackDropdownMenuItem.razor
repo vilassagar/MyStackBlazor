@@ -23,6 +23,8 @@
 
 @code {
     [CascadingParameter] public StackDropdownMenu? Menu { get; set; }
+    /// <summary>Set when the item sits in a StackMenubar menu, so choosing it closes that menu.</summary>
+    [CascadingParameter] public StackMenubarMenu? MenubarMenu { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public RenderFragment? Icon { get; set; }
     [Parameter] public string? Shortcut { get; set; }
@@ -58,6 +60,7 @@
         if (!Disabled)
         {
             Menu?.Close();
+            if (MenubarMenu is not null) await MenubarMenu.CloseFromItemAsync();
             await OnClick.InvokeAsync();
         }
     }
