@@ -58,7 +58,7 @@
             var activeClass = IsActive
                 ? "bg-accent text-accent-foreground"
                 : "hover:bg-accent hover:text-accent-foreground";
-            return $"block select-none rounded-md leading-none no-underline outline-none transition-colors focus:bg-accent focus:text-accent-foreground {sizeClass} {activeClass} {Class}".Trim();
+            return $"block select-none rounded-md leading-none no-underline outline-hidden transition-colors focus:bg-accent focus:text-accent-foreground {sizeClass} {activeClass} {Class}".Trim();
         }
     }
 

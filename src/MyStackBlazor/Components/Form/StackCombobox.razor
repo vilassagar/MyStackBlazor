@@ -43,7 +43,7 @@
                placeholder="@Placeholder"
                disabled="@IsDisabled"
                readonly="@ReadOnly"
-               class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+               class="min-w-0 flex-1 bg-transparent outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed"
                value="@_text"
                @onfocus="OnFocusAsync"
                @oninput="OnInputAsync"
@@ -610,7 +610,7 @@
             DropDownListTheme.Size.Large => "px-3 py-2 text-base",
             _                            => "px-2 py-1.5 text-sm",
         };
-        var cls = $"relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm outline-none transition-colors {padding} " +
+        var cls = $"relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm outline-hidden transition-colors {padding} " +
                   (selected ? "bg-primary/10 font-medium text-primary " : "") +
                   (focused ? "bg-accent text-accent-foreground " : "hover:bg-accent hover:text-accent-foreground ") + extra;
         var style = IsVirtual ? $"height:{ItemHeight.ToString(CultureInfo.InvariantCulture)}px" : null;

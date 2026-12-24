@@ -97,7 +97,7 @@
         var dragging = Container!.IsDragging && EqualityComparer<TItem>.Default.Equals(Container.Dragging, item);
         var dropMarker = _over && Container.IsDragging && _hoverIndex == index ? "border-t-2 border-primary pt-1" : "";
         var cursor = Container.AllowsDrag(item) ? "cursor-grab active:cursor-grabbing" : "";
-        return $"rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring {cursor} {(dragging ? "opacity-40" : "")} {dropMarker}".Trim();
+        return $"rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring {cursor} {(dragging ? "opacity-40" : "")} {dropMarker}".Trim();
     }
 
     protected override void OnInitialized()

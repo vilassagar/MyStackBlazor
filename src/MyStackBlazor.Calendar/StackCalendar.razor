@@ -30,7 +30,7 @@
                     <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
                 </svg>
                 <input type="text"
-                       class="h-8 rounded-md border bg-background pl-8 pr-8 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring w-40"
+                       class="h-8 rounded-md border bg-background pl-8 pr-8 text-xs placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring w-40"
                        placeholder="Search events…"
                        value="@_searchQuery"
                        @oninput="@(e => _searchQuery = e.Value?.ToString() ?? "")" />
@@ -1758,7 +1758,7 @@
 
     private string InputCls =>
         "flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm " +
-        "placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 " +
+        "placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 " +
         "focus-visible:ring-ring focus-visible:ring-offset-2";
 
     private string DateInputType => _editingEvent?.AllDay == true ? "date" : "datetime-local";

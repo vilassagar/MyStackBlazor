@@ -42,28 +42,28 @@
                         <div>
                             <label class="mb-1.5 block text-sm font-medium text-foreground">First name</label>
                             <input type="text" @bind="_firstName" required
-                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                         </div>
                         <div>
                             <label class="mb-1.5 block text-sm font-medium text-foreground">Last name</label>
                             <input type="text" @bind="_lastName"
-                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                         </div>
                     </div>
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-foreground">Email</label>
                         <input type="email" @bind="_email" required autocomplete="email"
-                               class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                               class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                     </div>
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-foreground">Password</label>
                         <input type="password" @bind="_password" required minlength="8" autocomplete="new-password"
-                               class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                               class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                     </div>
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-foreground">Confirm password</label>
                         <input type="password" @bind="_confirm" required autocomplete="new-password"
-                               class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                               class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                     </div>
 
                     <button type="submit" disabled="@_loading"

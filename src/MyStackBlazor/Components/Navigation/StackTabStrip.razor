@@ -414,7 +414,7 @@
             _                  => "border-b-2",
         };
         return "inline-flex w-full items-center gap-2 whitespace-nowrap font-medium transition-colors " +
-               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring " +
+               "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring " +
                $"{size} {indicator} " +
                (IsVertical ? "justify-start text-left " : "justify-center ") +
                (tab.Closeable && !tab.Disabled ? "pr-8 " : "") +
@@ -433,7 +433,7 @@
         "min-h-0 min-w-0 flex-1" + (Height is not null ? " overflow-auto" : "");
 
     internal string PanelCls =>
-        "p-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+        "p-4 ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
     public void Dispose() => _disposed = true;
 }

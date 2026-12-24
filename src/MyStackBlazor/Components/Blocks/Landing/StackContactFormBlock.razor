@@ -68,28 +68,28 @@
                             <div>
                                 <label class="mb-1.5 block text-sm font-medium text-foreground">First name</label>
                                 <input type="text" @bind="_firstName" required
-                                       class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                                       class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                             </div>
                             <div>
                                 <label class="mb-1.5 block text-sm font-medium text-foreground">Last name</label>
                                 <input type="text" @bind="_lastName"
-                                       class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                                       class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                             </div>
                         </div>
                         <div>
                             <label class="mb-1.5 block text-sm font-medium text-foreground">Email</label>
                             <input type="email" @bind="_email" required
-                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                         </div>
                         <div>
                             <label class="mb-1.5 block text-sm font-medium text-foreground">Subject</label>
                             <input type="text" @bind="_subject"
-                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                         </div>
                         <div>
                             <label class="mb-1.5 block text-sm font-medium text-foreground">Message</label>
                             <textarea @bind="_message" required rows="4"
-                                      class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"></textarea>
+                                      class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring resize-none"></textarea>
                         </div>
                         <button type="submit" disabled="@_sending"
                                 class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60">

@@ -4,7 +4,7 @@
 
 <button type="button"
         aria-label="@(ThemeService.IsDark ? "Switch to light theme" : "Switch to dark theme")"
-        class="@($"inline-flex items-center justify-center rounded-md p-2 text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {Class}".Trim())"
+        class="@($"inline-flex items-center justify-center rounded-md p-2 text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {Class}".Trim())"
         @onclick="Toggle"
         @attributes="AdditionalAttributes">
     @if (ThemeService.IsDark)

@@ -34,7 +34,7 @@
                                     @if (hasChildren)
                                     {
                                         <button type="button"
-                                                class="mr-1.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                                class="mr-1.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded hover:bg-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                                                 aria-label="@(expanded ? "Collapse" : "Expand") row"
                                                 @onclick="() => ToggleExpand(current)">
                                             <svg class="h-3.5 w-3.5 transition-transform duration-150 @(expanded ? "rotate-90" : "")"

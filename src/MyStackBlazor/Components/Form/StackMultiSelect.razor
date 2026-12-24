@@ -81,7 +81,7 @@
                    placeholder="@(_selected.Count == 0 ? Placeholder : null)"
                    disabled="@IsDisabled"
                    readonly="@(ReadOnly || !EffectiveFilterable)"
-                   class="@($"h-6 min-w-[3rem] flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed {(EffectiveFilterable ? "" : "cursor-pointer caret-transparent")}")"
+                   class="@($"h-6 min-w-[3rem] flex-1 bg-transparent outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed {(EffectiveFilterable ? "" : "cursor-pointer caret-transparent")}")"
                    value="@_filter"
                    @oninput="OnInputAsync"
                    @onkeydown="OnKeyDownAsync"

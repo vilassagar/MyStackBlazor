@@ -1,6 +1,6 @@
 @namespace MyStackBlazor.Components.Form
 
-<div class="@($"inline-flex flex-col items-center gap-6 outline-none {Class}".Trim())"
+<div class="@($"inline-flex flex-col items-center gap-6 outline-hidden {Class}".Trim())"
      tabindex="0"
      role="group"
      aria-label="@AriaLabel"
@@ -54,7 +54,7 @@
                 @onclick="() => PressAsync(_digits[9])">@_digits[9]</button>
 
         <button type="button"
-                class="flex h-16 w-16 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+                class="flex h-16 w-16 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
                 disabled="@(Disabled || _value.Length == 0)"
                 aria-label="@DeleteLabel"
                 @onclick="BackspaceAsync">
@@ -105,7 +105,7 @@
 
     private const string KeyClass =
         "flex h-16 w-16 items-center justify-center rounded-full border border-input bg-background text-2xl font-medium tabular-nums " +
-        "transition-colors hover:bg-accent active:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
+        "transition-colors hover:bg-accent active:bg-accent/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
 
     private string _value = "";
     private string? _lastValueParam;

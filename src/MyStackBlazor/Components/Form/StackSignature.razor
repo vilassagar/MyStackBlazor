@@ -176,7 +176,7 @@
                     aria-describedby="@AriaDescribedBy"
                     aria-invalid="@(IsInvalid ? "true" : null)"
                     aria-disabled="@(CanDraw ? null : "true")"
-                    class="@($"block h-full w-full touch-none rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring {(CanDraw ? "cursor-crosshair" : "cursor-not-allowed")}")"
+                    class="@($"block h-full w-full touch-none rounded-[inherit] outline-hidden focus-visible:ring-2 focus-visible:ring-ring {(CanDraw ? "cursor-crosshair" : "cursor-not-allowed")}")"
                     @onblur="OnBlur"></canvas>
             @if (!HideLine)
             {

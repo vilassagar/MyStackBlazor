@@ -69,7 +69,7 @@
         {
             var layout = Collapsed ? "justify-center px-2" : "gap-3 px-3";
             var state = _routeActive ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground";
-            return $"flex w-full items-center rounded-md py-2 text-sm transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 {layout} {state}";
+            return $"flex w-full items-center rounded-md py-2 text-sm transition-colors hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 {layout} {state}";
         }
     }
 
