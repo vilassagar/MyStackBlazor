@@ -1,12 +1,18 @@
 @namespace MyStackBlazor.Components.Navigation
+@implements IDisposable
 
-<div class="@ComputedClass"
+<div @ref="_element"
+     class="@ComputedClass"
      role="menuitem"
+     tabindex="-1"
+     aria-disabled="@(Disabled ? "true" : null)"
      @onclick="HandleClick"
+     @onkeydown="OnKeyDown"
+     @onfocus="() => Menu?.SetCurrent(this)"
      @attributes="AdditionalAttributes">
     @if (Icon is not null)
     {
-        <span class="mr-2">@Icon</span>
+        <span class="mr-2" aria-hidden="true">@Icon</span>
     }
     @ChildContent
     @if (Shortcut is not null)
@@ -26,10 +32,26 @@
     [Parameter] public EventCallback OnClick { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
+    private ElementReference _element;
+
     private string ComputedClass =>
         $"relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-hidden transition-colors " +
+        $"focus:bg-accent focus:text-accent-foreground " +
         $"{(Disabled ? "pointer-events-none opacity-50" : "cursor-pointer hover:bg-accent hover:text-accent-foreground")} " +
         $"{(Destructive ? "text-destructive focus:text-destructive" : "")} {Class}".Trim();
+
+    protected override void OnInitialized() => Menu?.Register(this);
+
+    internal async Task FocusAsync()
+    {
+        try { await _element.FocusAsync(); }
+        catch { /* Not rendered yet or prerendering. */ }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key is "Enter" or " ") await HandleClick();
+    }
 
     private async Task HandleClick()
     {
@@ -39,4 +61,6 @@
             await OnClick.InvokeAsync();
         }
     }
+
+    public void Dispose() => Menu?.Unregister(this);
 }
