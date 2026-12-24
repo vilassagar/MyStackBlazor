@@ -724,6 +724,16 @@ window.MyStackBlazor = {
 
     selectAll(el) { if (el && el.select) el.select(); },
 
+    // Tooltip: add or remove the tooltip id in aria-describedby on the first focusable trigger.
+    tooltipDescribe(wrapper, id, on) {
+        const t = wrapper?.querySelector('a[href],button,input,select,textarea,[tabindex]');
+        if (!t) return;
+        const ids = (t.getAttribute('aria-describedby') || '').split(/\s+/).filter(x => x && x !== id);
+        if (on) ids.push(id);
+        if (ids.length) t.setAttribute('aria-describedby', ids.join(' '));
+        else t.removeAttribute('aria-describedby');
+    },
+
     // Caret helpers for the masked text box.
     getCaret(el) { return el ? el.selectionStart ?? 0 : 0; },
     setCaret(el, pos) { if (el && document.activeElement === el) el.setSelectionRange(pos, pos); },

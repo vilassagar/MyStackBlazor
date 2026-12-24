@@ -1,10 +1,17 @@
 @namespace MyStackBlazor.Components.Navigation
+@inject IJSRuntime JS
+@implements IDisposable
 
-<button type="button"
+<button @ref="_button"
+        type="button"
         role="tab"
+        id="@TabsParent?.TabId(Value)"
         aria-selected="@IsActive.ToString().ToLower()"
+        aria-controls="@TabsParent?.PanelId(Value)"
+        tabindex="@(IsTabStop ? 0 : -1)"
         class="@ComputedClass"
         @onclick="Activate"
+        @onkeydown="OnKeyDown"
         @attributes="AdditionalAttributes">
     @ChildContent
 </button>
@@ -17,7 +24,11 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
+    private static readonly string[] NavKeys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    private ElementReference _button;
+
     private bool IsActive => TabsParent?.ActiveTab == Value;
+    private bool IsTabStop => TabsParent?.IsTabStop(this) ?? true;
 
     private string ComputedClass =>
         $"inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium " +
@@ -25,9 +36,35 @@
         $"disabled:pointer-events-none disabled:opacity-50 " +
         $"{(IsActive ? "bg-background text-foreground shadow-sm" : "hover:bg-background/50")} {Class}".Trim();
 
+    protected override void OnInitialized() => TabsParent?.Register(this);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Stop Home/End and arrows from scrolling the page while a tab has focus.
+        if (firstRender)
+        {
+            try { await JS.InvokeVoidAsync("MyStackBlazor.dropDownPreventKeys", _button, NavKeys); }
+            catch { /* JS not loaded or prerendering. */ }
+        }
+    }
+
+    internal async Task FocusAsync()
+    {
+        try { await _button.FocusAsync(); }
+        catch { /* Not rendered yet or prerendering. */ }
+    }
+
     private async Task Activate()
     {
         if (!Disabled && TabsParent is not null)
             await TabsParent.SetActive(Value);
     }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (TabsParent is not null && NavKeys.Contains(e.Key))
+            await TabsParent.MoveAsync(this, e.Key);
+    }
+
+    public void Dispose() => TabsParent?.Unregister(this);
 }

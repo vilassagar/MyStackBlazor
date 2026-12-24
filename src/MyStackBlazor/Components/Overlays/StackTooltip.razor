@@ -1,17 +1,26 @@
 @namespace MyStackBlazor.Components.Overlays
+@inject IJSRuntime JS
+@implements IDisposable
 
-<div class="relative inline-flex @Class" @onmouseenter="Show" @onmouseleave="Hide">
+@* Opens on hover and on keyboard focus, stays open while the pointer is over the tip,
+   closes on Escape, and is linked to the trigger with aria-describedby (WCAG 1.4.13). *@
+<div @ref="_wrapper"
+     class="relative inline-flex @Class"
+     @onmouseenter="Show"
+     @onmouseleave="HideSoon"
+     @onfocusin="Show"
+     @onfocusout="Hide"
+     @onkeydown="OnKeyDown">
     @ChildContent
     @if (_visible && Content is not null)
     {
-        <div role="tooltip"
-             class="@TipClass">
+        <div id="@_id" role="tooltip" class="@TipClass">
             @Content
         </div>
     }
-    @if (_visible && !string.IsNullOrEmpty(Text))
+    else if (_visible && !string.IsNullOrEmpty(Text))
     {
-        <div role="tooltip" class="@TipClass">@Text</div>
+        <div id="@_id" role="tooltip" class="@TipClass">@Text</div>
     }
 </div>
 
@@ -22,7 +31,11 @@
     [Parameter] public string Side { get; set; } = "top";
     [Parameter] public string? Class { get; set; }
 
+    private readonly string _id = $"msb-tooltip-{Guid.NewGuid():N}";
+    private ElementReference _wrapper;
+    private CancellationTokenSource? _hideCts;
     private bool _visible;
+    private bool _described;
 
     private string TipClass => Side switch
     {
@@ -32,6 +45,46 @@
         _        => "absolute bottom-full mb-1 left-1/2 -translate-x-1/2 z-50 overflow-hidden rounded-md border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md animate-fade-in whitespace-nowrap",
     };
 
-    private void Show() => _visible = true;
-    private void Hide() => _visible = false;
+    private bool HasTip => Content is not null || !string.IsNullOrEmpty(Text);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var describe = _visible && HasTip;
+        if (describe == _described) return;
+        _described = describe;
+        try { await JS.InvokeVoidAsync("MyStackBlazor.tooltipDescribe", _wrapper, _id, describe); }
+        catch { /* JS not loaded or prerendering. */ }
+    }
+
+    private void Show()
+    {
+        _hideCts?.Cancel();
+        _visible = true;
+    }
+
+    private void Hide()
+    {
+        _hideCts?.Cancel();
+        _visible = false;
+    }
+
+    // A short delay lets the pointer cross the gap onto the tooltip without it closing.
+    private async Task HideSoon()
+    {
+        _hideCts?.Cancel();
+        var cts = _hideCts = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(150, cts.Token);
+            _visible = false;
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Hide();
+    }
+
+    public void Dispose() => _hideCts?.Cancel();
 }

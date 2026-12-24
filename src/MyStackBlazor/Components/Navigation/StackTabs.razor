@@ -14,6 +14,44 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
+    // Tab triggers in render order, for arrow-key navigation (WAI-ARIA tabs pattern).
+    private readonly List<StackTabsTrigger> _triggers = new();
+    private readonly string _baseId = $"msb-tabs-{Guid.NewGuid():N}";
+
+    internal void Register(StackTabsTrigger trigger)
+    {
+        if (!_triggers.Contains(trigger)) _triggers.Add(trigger);
+    }
+
+    internal void Unregister(StackTabsTrigger trigger) => _triggers.Remove(trigger);
+
+    internal string TabId(string? value) => $"{_baseId}-tab-{Slug(value)}";
+    internal string PanelId(string? value) => $"{_baseId}-panel-{Slug(value)}";
+
+    // Exactly one tab is in the tab order: the active one, or the first enabled one when none is active.
+    internal bool IsTabStop(StackTabsTrigger trigger) =>
+        ActiveTab is null ? _triggers.FirstOrDefault(t => !t.Disabled) == trigger : trigger.Value == ActiveTab;
+
+    internal async Task MoveAsync(StackTabsTrigger from, string key)
+    {
+        var enabled = _triggers.Where(t => !t.Disabled).ToList();
+        if (enabled.Count == 0) return;
+        var i = Math.Max(0, enabled.IndexOf(from));
+        var next = key switch
+        {
+            "ArrowRight" => (i + 1) % enabled.Count,
+            "ArrowLeft" => (i - 1 + enabled.Count) % enabled.Count,
+            "Home" => 0,
+            "End" => enabled.Count - 1,
+            _ => -1
+        };
+        if (next < 0) return;
+
+        var target = enabled[next];
+        await SetActive(target.Value);   // automatic activation
+        await target.FocusAsync();
+    }
+
     internal async Task SetActive(string? tab)
     {
         ActiveTab = tab;
@@ -21,4 +59,7 @@
         await OnChange.InvokeAsync(tab);
         StateHasChanged();
     }
+
+    private static string Slug(string? value) =>
+        string.IsNullOrEmpty(value) ? "none" : System.Text.RegularExpressions.Regex.Replace(value, "[^A-Za-z0-9_-]", "-");
 }

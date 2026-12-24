@@ -113,6 +113,14 @@ public class DialogTests : TestContext
 
 public class AlertDialogTests : TestContext
 {
+    public AlertDialogTests()
+    {
+        // AlertDialog shares StackDialog's focus handling module.
+        var module = JSInterop.SetupModule("./_content/MyStackBlazor/js/dialog.js");
+        module.Mode = JSRuntimeMode.Loose;
+        module.Setup<bool>("isTop", _ => true).SetResult(true);
+    }
+
     [Fact]
     public void AlertDialog_IsOpen_False_NotRendered()
     {
