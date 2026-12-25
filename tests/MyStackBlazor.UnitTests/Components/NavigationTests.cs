@@ -24,7 +24,7 @@ public class PaginationTests : TestContext
         var cut = RenderComponent<Pagination>(p => p
             .Add(p2 => p2.TotalPages, 3));
 
-        cut.Find("nav").GetAttribute("aria-label").Should().Be("pagination");
+        cut.Find("nav").GetAttribute("aria-label").Should().Be("Pagination");
     }
 
     [Fact]

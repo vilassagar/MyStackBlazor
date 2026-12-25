@@ -20,7 +20,7 @@
         {
             <label for="@EditorId" class="@($"text-sm font-medium leading-snug {(horizontal ? "pt-2" : "")} {(IsEnabled ? "" : "opacity-60")}")">
                 @Label
-                @if (_required) { <span class="ml-0.5 text-destructive" aria-hidden="true">*</span> }
+                @if (_required) { <span class="ms-0.5 text-destructive" aria-hidden="true">*</span> }
             </label>
         }
         <div class="relative space-y-1">
@@ -43,8 +43,8 @@
             }
             else if (Messages.Count > 0 && Form.ValidationMessageType == FormValidationMessageType.Tooltip)
             {
-                <div role="alert" class="absolute left-0 top-full z-20 mt-1 rounded-md bg-destructive px-2 py-1 text-xs font-medium text-destructive-foreground shadow-md">
-                    <span class="absolute -top-1 left-3 h-2 w-2 rotate-45 bg-destructive" aria-hidden="true"></span>
+                <div role="alert" class="absolute start-0 top-full z-20 mt-1 rounded-md bg-destructive px-2 py-1 text-xs font-medium text-destructive-foreground shadow-md">
+                    <span class="absolute -top-1 start-3 h-2 w-2 rotate-45 bg-destructive" aria-hidden="true"></span>
                     @string.Join(" ", Messages)
                 </div>
             }

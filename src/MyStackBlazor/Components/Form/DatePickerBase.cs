@@ -191,7 +191,7 @@ public abstract class DatePickerBase<T> : ComponentBase
     protected string OverlayCls => "fixed inset-0 z-40" + (AdaptiveMode == AdaptiveMode.Auto ? " max-sm:bg-black/40" : "");
 
     protected string PopupCls =>
-        "absolute left-0 top-full z-50 mt-1 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
+        "absolute start-0 top-full z-50 mt-1 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
         (AdaptiveMode == AdaptiveMode.Auto
             ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:mt-0 max-sm:max-h-[85vh] max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-xl "
             : "") +

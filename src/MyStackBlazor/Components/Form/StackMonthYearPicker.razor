@@ -9,7 +9,7 @@
          class="flex h-10 w-full items-center rounded-md border-2 border-input bg-background px-3 py-2 text-sm cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
          @onclick="TogglePanel"
          @onkeydown='e => { if (e.Key is "Enter" or " ") TogglePanel(); if (e.Key == "Escape") ClosePanel(); }'>
-        <svg class="mr-2 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="me-2 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
             <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -26,18 +26,18 @@
         <div class="absolute z-50 mt-1 w-64 rounded-md border bg-popover p-3 shadow-md animate-fade-in">
 
             <div class="flex items-center justify-between mb-3">
-                <button type="button" aria-label="Previous year"
+                <button type="button" aria-label="@Labels.PreviousYear"
                         class="p-1 rounded hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                         @onclick="PrevYear">
-                    <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <polyline points="15 18 9 12 15 6"></polyline>
                     </svg>
                 </button>
                 <span class="text-sm font-semibold select-none">@_viewYear</span>
-                <button type="button" aria-label="Next year"
+                <button type="button" aria-label="@Labels.NextYear"
                         class="p-1 rounded hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                         @onclick="NextYear">
-                    <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
                 </button>
@@ -64,6 +64,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public DateTime? Value { get; set; }
     [Parameter] public EventCallback<DateTime?> ValueChanged { get; set; }
     [Parameter] public string? Placeholder { get; set; }

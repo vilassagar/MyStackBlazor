@@ -49,12 +49,12 @@
         {
             <div class="hidden w-full max-w-xs sm:flex">
                 <div class="relative w-full">
-                    <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                     <input type="search" placeholder="@SearchPlaceholder"
-                           class="w-full rounded-md border border-input bg-muted/40 pl-9 pr-3 py-1.5 text-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
+                           class="w-full rounded-md border border-input bg-muted/40 ps-9 pe-3 py-1.5 text-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                 </div>
             </div>
         }
@@ -69,7 +69,7 @@
                 </svg>
                 @if (NotificationCount > 0)
                 {
-                    <span class="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                    <span class="absolute end-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
                         @(NotificationCount > 9 ? "9+" : NotificationCount.ToString())
                     </span>
                 }

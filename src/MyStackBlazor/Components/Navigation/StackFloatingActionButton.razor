@@ -29,9 +29,9 @@
 
     private string PositionClass => Position switch
     {
-        "bottom-left" => "bottom-6 left-6",
-        "top-right"   => "top-6 right-6",
-        "top-left"    => "top-6 left-6",
-        _             => "bottom-6 right-6",
+        "bottom-left" => "bottom-6 start-6",
+        "top-right"   => "top-6 end-6",
+        "top-left"    => "top-6 start-6",
+        _             => "bottom-6 end-6",
     };
 }

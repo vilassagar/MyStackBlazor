@@ -16,7 +16,7 @@
          class="@DividerClass group relative flex-shrink-0 select-none touch-none outline-hidden focus-visible:bg-primary/40"
          role="separator"
          tabindex="0"
-         aria-label="@AriaLabel"
+         aria-label="@(AriaLabel ?? Labels.ResizePanes)"
          aria-orientation="@(_horizontal ? "vertical" : "horizontal")"
          aria-controls="@_paneId">
         <div class="@HandleClass group-hover:bg-primary/30 transition-colors"></div>
@@ -24,6 +24,10 @@
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [CascadingParameter] public StackSplitter? Parent { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
@@ -33,8 +37,8 @@
     /// <summary>Set true on the last pane to let it fill remaining space.</summary>
     [Parameter] public bool IsLast { get; set; }
 
-    /// <summary>Accessible name of the divider after this pane, e.g. "Resize file list".</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Resize panes";
+    /// <summary>Accessible name of the divider after this pane, e.g. "Resize file list". Defaults to MsText.ResizePanes.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
 
     /// <summary>Percent of the splitter that one arrow key press moves the divider.</summary>
     [Parameter] public double Step { get; set; } = 5;

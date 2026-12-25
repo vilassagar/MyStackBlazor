@@ -9,12 +9,16 @@
     @ChildContent
     @if (External && ShowExternalIcon)
     {
-        <StackLucideIcon Name="external-link" Size="xs" Class="ml-0.5 inline-block align-baseline" />
-        <span class="sr-only">(opens in a new tab)</span>
+        <StackLucideIcon Name="external-link" Size="xs" Class="ms-0.5 inline-block align-baseline" />
+        <span class="sr-only">@Labels.OpensInNewTab</span>
     }
 </a>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     /// <summary>Styled text link (MudLink equivalent).</summary>
     [Parameter] public string? Href { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }

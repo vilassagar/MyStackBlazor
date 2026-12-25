@@ -1,8 +1,9 @@
 @namespace MyStackBlazor.Components.Layout
 
 <div class="relative overflow-hidden @Class" @attributes="AdditionalAttributes">
-    <div class="flex transition-transform duration-300 ease-in-out"
-         style="transform:translateX(-@(_current * 100)%)">
+    @* In right-to-left pages the slides run the other way, so the track moves the other way too. *@
+    <div class="flex transition-transform duration-300 ease-in-out rtl:[--msb-dir:-1]"
+         style="transform:translateX(calc(var(--msb-dir, 1) * -@(_current * 100)%))">
         @* Slides find their carousel through this cascade and register, which is how the
            arrows and dots know how many slides there are. *@
         <CascadingValue Value="this" IsFixed="true">
@@ -13,20 +14,20 @@
     @if (ShowArrows && _count > 1)
     {
         <button type="button"
-                aria-label="Previous slide"
-                class="absolute left-2 top-1/2 z-10 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-background/80 shadow hover:bg-background disabled:opacity-30"
+                aria-label="@Labels.PreviousSlide"
+                class="absolute start-2 top-1/2 z-10 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-background/80 shadow hover:bg-background disabled:opacity-30"
                 disabled="@(!Loop && _current == 0)"
                 @onclick="Prev">
-            <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
         </button>
         <button type="button"
-                aria-label="Next slide"
-                class="absolute right-2 top-1/2 z-10 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-background/80 shadow hover:bg-background disabled:opacity-30"
+                aria-label="@Labels.NextSlide"
+                class="absolute end-2 top-1/2 z-10 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-background/80 shadow hover:bg-background disabled:opacity-30"
                 disabled="@(!Loop && _current == _count - 1)"
                 @onclick="Next">
-            <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
         </button>
@@ -34,7 +35,7 @@
 
     @if (ShowDots && _count > 1)
     {
-        <div class="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
+        <div class="absolute bottom-3 start-0 end-0 flex justify-center gap-1.5">
             @for (var i = 0; i < _count; i++)
             {
                 var idx = i;
@@ -52,6 +53,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public bool ShowArrows { get; set; } = true;
     [Parameter] public bool ShowDots { get; set; } = true;

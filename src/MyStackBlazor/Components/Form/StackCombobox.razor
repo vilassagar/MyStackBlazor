@@ -52,13 +52,13 @@
 
         @if (ShowClearButton && !IsDisabled && !ReadOnly && (_text.Length > 0 || HasValue))
         {
-            <button type="button" tabindex="-1" aria-label="Clear"
+            <button type="button" tabindex="-1" aria-label="@Labels.Clear"
                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     @onmousedown:preventDefault="true" @onclick="ClearAsync">
                 <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
             </button>
         }
-        <button type="button" tabindex="-1" aria-label="Toggle list"
+        <button type="button" tabindex="-1" aria-label="@Labels.ToggleList"
                 class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
                 disabled="@(IsDisabled || ReadOnly)"
                 @onmousedown:preventDefault="true" @onclick="ToggleAsync">
@@ -73,7 +73,7 @@
             {
                 <div class="hidden items-center justify-between border-b px-4 py-3 max-sm:flex">
                     <span class="text-sm font-semibold">@(Title ?? Placeholder ?? "Select")</span>
-                    <button type="button" class="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent" aria-label="Close" @onclick="() => CloseFromUserAsync()">✕</button>
+                    <button type="button" class="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent" aria-label="@Labels.Close" @onclick="() => CloseFromUserAsync()">✕</button>
                 </div>
             }
             @if (HeaderTemplate is not null)
@@ -127,6 +127,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     // ── Data & value ─────────────────────────────────────────────────────────
     [Parameter] public IEnumerable<TItem>? Data { get; set; }
     /// <summary>Earlier API: the items (typically ComboboxItem records).</summary>
@@ -630,9 +634,9 @@
         {
             var size = Size switch
             {
-                DropDownListTheme.Size.Small => "h-8 pl-2 pr-1 text-xs",
-                DropDownListTheme.Size.Large => "h-12 pl-4 pr-2 text-base",
-                _                            => "h-10 pl-3 pr-1.5 text-sm",
+                DropDownListTheme.Size.Small => "h-8 ps-2 pe-1 text-xs",
+                DropDownListTheme.Size.Large => "h-12 ps-4 pe-2 text-base",
+                _                            => "h-10 ps-3 pe-1.5 text-sm",
             };
             var rounded = FillMode == DropDownListTheme.FillMode.Flat ? "rounded-none" : Rounded switch
             {
@@ -656,7 +660,7 @@
     }
 
     private string PopupCls =>
-        "absolute left-0 top-full z-50 mt-1 min-w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
+        "absolute start-0 top-full z-50 mt-1 min-w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
         (AdaptiveMode == AdaptiveMode.Auto
             ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:mt-0 max-sm:w-full! max-sm:max-w-none! max-sm:rounded-b-none max-sm:rounded-t-xl "
             : "") +

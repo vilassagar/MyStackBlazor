@@ -909,6 +909,12 @@ window.MyStackBlazor = {
         panel?.querySelector('a[href], button:not([disabled])')?.focus();
     },
 
+    // Direction the reader sees at this element: dir="rtl" on it or any ancestor, or CSS direction.
+    isRtl(el) {
+        const target = el instanceof Element ? el : document.documentElement;
+        return getComputedStyle(target).direction === 'rtl';
+    },
+
     dropDownScrollIntoView(listId, index) {
         const list = document.getElementById(listId);
         const item = list?.querySelector(`[data-index="${index}"]`);

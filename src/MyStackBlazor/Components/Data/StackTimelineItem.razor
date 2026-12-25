@@ -2,10 +2,10 @@
 
 @if (Timeline?.IsHorizontal == true)
 {
-    <li class="@($"relative flex min-w-[10rem] flex-1 flex-col pr-6 {Class}".Trim())">
+    <li class="@($"relative flex min-w-[10rem] flex-1 flex-col pe-6 {Class}".Trim())">
         <div class="mb-3 flex items-center">
             @Dot
-            <div class="ml-2 h-px flex-1 bg-border" aria-hidden="true"></div>
+            <div class="ms-2 h-px flex-1 bg-border" aria-hidden="true"></div>
         </div>
         @Body
     </li>
@@ -14,7 +14,7 @@ else if (Timeline?.IsAlternate == true)
 {
     var right = _index % 2 == 1;
     <li class="@($"relative grid grid-cols-[auto_1fr] gap-x-4 pb-8 last:pb-0 md:grid-cols-[1fr_auto_1fr] {Class}".Trim())">
-        <div class="@($"hidden md:block {(right ? "" : "text-right")}")">
+        <div class="@($"hidden md:block {(right ? "" : "text-end")}")">
             @if (!right) { @Body } else { @OppositeBody }
         </div>
         <div class="relative flex flex-col items-center">

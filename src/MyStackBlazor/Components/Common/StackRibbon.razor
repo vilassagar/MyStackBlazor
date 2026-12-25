@@ -22,9 +22,9 @@
 
     private string PositionClass => Position switch
     {
-        "TopLeft"     => "-left-10 top-4 -rotate-45",
-        "BottomLeft"  => "-left-10 bottom-4 rotate-45",
-        "BottomRight" => "-right-10 bottom-4 -rotate-45",
-        _             => "-right-10 top-4 rotate-45", // TopRight
+        "TopLeft"     => "-start-10 top-4 -rotate-45",
+        "BottomLeft"  => "-start-10 bottom-4 rotate-45",
+        "BottomRight" => "-end-10 bottom-4 -rotate-45",
+        _             => "-end-10 top-4 rotate-45", // TopRight
     };
 }

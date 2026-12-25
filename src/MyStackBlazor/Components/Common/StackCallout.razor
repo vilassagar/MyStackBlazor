@@ -45,7 +45,7 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private const string BaseClass = "w-full rounded-md border-l-4 p-4";
+    private const string BaseClass = "w-full rounded-md border-s-4 p-4";
 
     private string ComputedClass => $"{BaseClass} {VariantClass} {Class}".Trim();
 

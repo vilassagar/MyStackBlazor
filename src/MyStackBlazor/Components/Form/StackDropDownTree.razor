@@ -29,7 +29,7 @@
                 <div class="border-b px-3 py-2">
                     <input type="text"
                            placeholder="Search…"
-                           aria-label="Search tree"
+                           aria-label="@Labels.SearchTree"
                            class="w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
                            value="@_search"
                            @oninput="OnSearch"
@@ -44,7 +44,7 @@
                     var fk  = hasKids;
                     var exp = _expanded.Contains(fi);
                     var sel = EqualityComparer<TItem>.Default.Equals(fi, Value);
-                    <div class="flex cursor-pointer select-none items-center gap-1 rounded-sm py-1.5 pr-2 text-sm transition-colors @(sel ? "bg-accent font-medium" : "hover:bg-accent/60")"
+                    <div class="flex cursor-pointer select-none items-center gap-1 rounded-sm py-1.5 pe-2 text-sm transition-colors @(sel ? "bg-accent font-medium" : "hover:bg-accent/60")"
                          style="padding-left:@(8 + fl * 16)px"
                          role="treeitem"
                          aria-expanded="@(fk ? (exp ? "true" : "false") : null)"
@@ -85,6 +85,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter, EditorRequired] public IEnumerable<TItem>         Items       { get; set; } = [];
     [Parameter] public Func<TItem, IEnumerable<TItem>?>?          GetChildren { get; set; }
     [Parameter] public Func<TItem, string>?                        GetLabel    { get; set; }

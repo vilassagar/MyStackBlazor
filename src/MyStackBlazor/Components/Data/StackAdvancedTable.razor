@@ -9,7 +9,7 @@
         @if (ShowSearch)
         {
             <div class="relative flex-1 min-w-[180px] max-w-sm">
-                <svg class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none"
+                <svg class="absolute start-2.5 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none"
                      aria-hidden="true" focusable="false"
                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -17,7 +17,7 @@
                 </svg>
                 <input type="text"
                        placeholder="@SearchPlaceholder"
-                       class="flex h-9 w-full rounded-md border border-input bg-background pl-8 pr-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                       class="flex h-9 w-full rounded-md border border-input bg-background ps-8 pe-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                        @bind="_searchText"
                        @bind:event="oninput" />
             </div>
@@ -35,7 +35,7 @@
                 <span>Filters</span>
                 @if (_activeRuleCount > 0)
                 {
-                    <span class="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground">
+                    <span class="ms-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground">
                         @_activeRuleCount
                     </span>
                 }
@@ -63,7 +63,7 @@
                     }
                     <button type="button"
                             aria-label="Remove @colLabel filter"
-                            class="ml-0.5 rounded-full hover:text-foreground"
+                            class="ms-0.5 rounded-full hover:text-foreground"
                             @onclick="() => { RemoveFilter(r); StateHasChanged(); }">
                         <svg class="h-3 w-3" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -96,7 +96,7 @@
                         </button>
                     }
                     <button type="button"
-                            aria-label="Close filters"
+                            aria-label="@Labels.CloseFilters"
                             class="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                             @onclick="() => _showFilterPanel = false">
                         <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -166,7 +166,7 @@
                             }
 
                             <button type="button"
-                                    aria-label="Remove filter rule"
+                                    aria-label="@Labels.RemoveFilterRule"
                                     class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-input bg-background text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
                                     @onclick="() => RemoveFilter(r)">
                                 <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -200,7 +200,7 @@
                     @foreach (var col in Columns)
                     {
                         var c = col;
-                        <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground @(c.Sortable ? "cursor-pointer select-none" : "") @c.Class"
+                        <th class="h-12 px-4 text-start align-middle font-medium text-muted-foreground @(c.Sortable ? "cursor-pointer select-none" : "") @c.Class"
                             aria-sort="@(c.Sortable ? (_sortColumn == c.Key ? (_sortAscending ? "ascending" : "descending") : "none") : null)"
                             @onclick="() => SortBy(c)">
                             <div class="flex items-center gap-1">
@@ -271,6 +271,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public IEnumerable<TItem> Items { get; set; } = [];
     [Parameter] public List<AdvancedTableColumn<TItem>> Columns { get; set; } = [];
     [Parameter] public bool ShowSearch { get; set; } = true;

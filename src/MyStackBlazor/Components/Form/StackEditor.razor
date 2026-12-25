@@ -24,7 +24,7 @@
     <!-- ── Toolbar ───────────────────────────────────────────────── -->
     @if (Tools.Count > 0)
     {
-        <div role="toolbar" aria-label="Formatting" aria-controls="@ContentId"
+        <div role="toolbar" aria-label="@Labels.Formatting" aria-controls="@ContentId"
              class="@($"flex shrink-0 items-center gap-1 border-b bg-muted/40 p-1 {(AdaptiveToolBar ? "overflow-x-auto [scrollbar-width:thin]" : "flex-wrap")}")">
             @foreach (var tool in Tools)
             {
@@ -50,7 +50,7 @@
              hidden="@_htmlView"></div>
         @if (_htmlView)
         {
-            <textarea aria-label="HTML source" class="h-full w-full resize-none bg-background p-3 font-mono text-xs outline-hidden"
+            <textarea aria-label="@Labels.HtmlSource" class="h-full w-full resize-none bg-background p-3 font-mono text-xs outline-hidden"
                       @bind="_source" @bind:event="oninput"></textarea>
         }
     </div>
@@ -88,6 +88,10 @@
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public Expression<Func<string?>>? ValueExpression { get; set; }
@@ -282,13 +286,13 @@
 
         if (tool is ViewHtml)
         {
-            return @<button type="button" class="@ToolCls(_htmlView)" title="View HTML" aria-label="View HTML" aria-pressed="@(_htmlView ? "true" : "false")"
+            return @<button type="button" class="@ToolCls(_htmlView)" title="View HTML" aria-label="@Labels.ViewHtml" aria-pressed="@(_htmlView ? "true" : "false")"
                             disabled="@(!Enabled || ReadOnly)" @onclick="ToggleHtmlViewAsync"><span class="font-mono text-[11px]">&lt;/&gt;</span></button>;
         }
 
         if (tool is Format)
         {
-            return @<select aria-label="Format" class="@SelectCls" disabled="@disabled" value="@CurrentBlock" @onchange="OnFormatChangedAsync">
+            return @<select aria-label="@Labels.Format" class="@SelectCls" disabled="@disabled" value="@CurrentBlock" @onchange="OnFormatChangedAsync">
                 <option value="p">Paragraph</option>
                 @for (var level = 1; level <= 6; level++)
                 {
@@ -301,7 +305,7 @@
 
         if (tool is FontFamily fonts)
         {
-            return @<select aria-label="Font" class="@SelectCls" disabled="@disabled" @onchange="OnFontChangedAsync">
+            return @<select aria-label="@Labels.Font" class="@SelectCls" disabled="@disabled" @onchange="OnFontChangedAsync">
                 <option value="">Font</option>
                 @foreach (var font in fonts.Fonts)
                 {
@@ -312,7 +316,7 @@
 
         if (tool is FontSize)
         {
-            return @<select aria-label="Font size" class="@SelectCls" disabled="@disabled" @onchange="OnFontSizeChangedAsync">
+            return @<select aria-label="@Labels.FontSize" class="@SelectCls" disabled="@disabled" @onchange="OnFontSizeChangedAsync">
                 <option value="">Size</option>
                 @foreach (var (value, label) in FontSizes)
                 {
@@ -363,8 +367,8 @@
         "[&.ms-empty]:before:pointer-events-none [&.ms-empty]:before:text-muted-foreground [&.ms-empty]:before:content-[attr(data-placeholder)] " +
         "[&_h1]:my-2 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:my-2 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:my-2 [&_h3]:text-lg [&_h3]:font-semibold " +
         "[&_h4]:font-semibold [&_h5]:font-semibold [&_h6]:font-semibold [&_p]:my-1 " +
-        "[&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 " +
-        "[&_blockquote]:my-2 [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground " +
+        "[&_ul]:my-1 [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:ps-6 " +
+        "[&_blockquote]:my-2 [&_blockquote]:border-s-4 [&_blockquote]:border-border [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground " +
         "[&_pre]:my-2 [&_pre]:rounded [&_pre]:bg-muted [&_pre]:p-2 [&_pre]:font-mono [&_pre]:text-xs " +
         "[&_a]:text-primary [&_a]:underline [&_hr]:my-3 [&_hr]:border-border [&_img]:inline-block " +
         "[&_table]:my-2 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-border [&_td]:p-1.5 [&_th]:border [&_th]:border-border [&_th]:p-1.5";

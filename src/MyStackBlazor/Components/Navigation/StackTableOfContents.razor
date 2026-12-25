@@ -9,14 +9,14 @@
         {
             <p class="mb-2 font-semibold text-foreground">@Title</p>
         }
-        <ul class="flex flex-col border-l border-border">
+        <ul class="flex flex-col border-s border-border">
             @foreach (var s in _sections.Where(s => s.Level <= MaxLevel))
             {
                 var entry = s;
                 var active = entry.Id == _activeId;
                 <li>
                     <a href="@($"#{entry.Id}")"
-                       class="@($"-ml-px block border-l-2 py-1 transition-colors {Indent(entry.Level)} {(active ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}")"
+                       class="@($"-ms-px block border-s-2 py-1 transition-colors {Indent(entry.Level)} {(active ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}")"
                        aria-current="@(active ? "location" : null)"
                        @onclick="() => GoToAsync(entry.Id)" @onclick:preventDefault="true">@entry.Text</a>
                 </li>
@@ -49,7 +49,7 @@
     private List<TocSection> _sections = [];
     private string? _activeId;
 
-    private static string Indent(int level) => level switch { 3 => "pl-6", 4 => "pl-9", _ => "pl-3" };
+    private static string Indent(int level) => level switch { 3 => "ps-6", 4 => "ps-9", _ => "ps-3" };
 
     protected override void OnParametersSet()
     {

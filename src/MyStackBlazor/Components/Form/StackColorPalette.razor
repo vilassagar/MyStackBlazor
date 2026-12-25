@@ -95,6 +95,8 @@
 
     private readonly string _uid = $"cp-{Guid.NewGuid():N}"[..11];
     private ElementReference _grid;
+    // Cached on the first Left or Right press; see RtlKeys.
+    private bool? _rtl;
     private List<string> _colors = [];
     private int _focused = -1;
     private bool _hasFocus;
@@ -146,6 +148,7 @@
 
     private async Task OnKeyDownAsync(KeyboardEventArgs e)
     {
+        if (RtlKeys.IsHorizontalArrow(e.Key) && (_rtl ??= await RtlKeys.DetectAsync(JS, _grid))) e = RtlKeys.Mirror(e);
         if (!Enabled || _colors.Count == 0) return;
         var columns = EffectiveColumns;
         var current = Math.Max(_focused, 0);

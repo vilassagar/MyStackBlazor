@@ -26,6 +26,8 @@
 
     private static readonly string[] NavKeys = ["ArrowLeft", "ArrowRight", "Home", "End"];
     private ElementReference _button;
+    // Cached on the first Left or Right press; see RtlKeys.
+    private bool? _rtl;
 
     private bool IsActive => TabsParent?.ActiveTab == Value;
     private bool IsTabStop => TabsParent?.IsTabStop(this) ?? true;
@@ -62,6 +64,7 @@
 
     private async Task OnKeyDown(KeyboardEventArgs e)
     {
+        if (RtlKeys.IsHorizontalArrow(e.Key) && (_rtl ??= await RtlKeys.DetectAsync(JS, _button))) e = RtlKeys.Mirror(e);
         if (TabsParent is not null && NavKeys.Contains(e.Key))
             await TabsParent.MoveAsync(this, e.Key);
     }

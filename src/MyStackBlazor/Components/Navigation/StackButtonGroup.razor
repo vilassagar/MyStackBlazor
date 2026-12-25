@@ -58,7 +58,7 @@
     // Inner corners are squared off and borders overlap, so any button child (including StackButton) joins up.
     private string GroupCls =>
         "inline-flex rounded-md shadow-sm " +
-        "[&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none [&>*:not(:first-child)]:-ml-px " +
+        "[&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none [&>*:not(:first-child)]:-ms-px " +
         "[&>*:focus-visible]:z-10 " +
         (Width is not null ? "[&>*]:flex-1 " : "") +
         Class;

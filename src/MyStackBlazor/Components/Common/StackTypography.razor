@@ -27,7 +27,7 @@
         <p class="@($"text-xl text-muted-foreground {Class}".Trim())" @attributes="AdditionalAttributes">@ChildContent</p>
         break;
     case "blockquote":
-        <blockquote class="@($"mt-6 border-l-2 pl-6 italic {Class}".Trim())" @attributes="AdditionalAttributes">@ChildContent</blockquote>
+        <blockquote class="@($"mt-6 border-s-2 ps-6 italic {Class}".Trim())" @attributes="AdditionalAttributes">@ChildContent</blockquote>
         break;
     case "code":
         <code class="@($"relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold {Class}".Trim())" @attributes="AdditionalAttributes">@ChildContent</code>

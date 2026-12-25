@@ -60,7 +60,7 @@
                     {
                         <button type="button"
                                 tabindex="-1"
-                                class="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                                class="absolute end-1.5 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                                 aria-label="@($"Close {current.Title}".TrimEnd())"
                                 @onclick="() => CloseTabAsync(current)"
                                 @onclick:stopPropagation="true">
@@ -135,6 +135,8 @@
     private readonly List<StackTabStripTab> _tabs = [];
     private readonly Dictionary<StackTabStripTab, ElementReference> _headerRefs = new();
     private ElementReference _listRef;
+    // Cached on the first Left or Right press; see RtlKeys.
+    private bool? _rtl;
 
     private string? _activeId;
     private int? _activeIndex;
@@ -286,6 +288,7 @@
     // ── Keyboard ─────────────────────────────────────────────────────────────
     private async Task OnListKeyDown(KeyboardEventArgs e)
     {
+        if (RtlKeys.IsHorizontalArrow(e.Key) && (_rtl ??= await RtlKeys.DetectAsync(JS, _listRef))) e = RtlKeys.Mirror(e);
         var usable = _tabs.Where(t => t.IsSelectable).ToList();
         if (usable.Count == 0) return;
 
@@ -370,8 +373,8 @@
         TabPosition switch
         {
             TabPosition.Bottom => "items-stretch border-t",
-            TabPosition.Left   => "max-h-full flex-col border-r",
-            TabPosition.Right  => "max-h-full flex-col border-l",
+            TabPosition.Left   => "max-h-full flex-col border-e",
+            TabPosition.Right  => "max-h-full flex-col border-s",
             _                  => "items-stretch border-b",
         };
 
@@ -409,15 +412,15 @@
         var indicator = TabPosition switch
         {
             TabPosition.Bottom => "border-t-2",
-            TabPosition.Left   => "border-r-2",
-            TabPosition.Right  => "border-l-2",
+            TabPosition.Left   => "border-e-2",
+            TabPosition.Right  => "border-s-2",
             _                  => "border-b-2",
         };
         return "inline-flex w-full items-center gap-2 whitespace-nowrap font-medium transition-colors " +
                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring " +
                $"{size} {indicator} " +
-               (IsVertical ? "justify-start text-left " : "justify-center ") +
-               (tab.Closeable && !tab.Disabled ? "pr-8 " : "") +
+               (IsVertical ? "justify-start text-start " : "justify-center ") +
+               (tab.Closeable && !tab.Disabled ? "pe-8 " : "") +
                (tab.Disabled
                    ? "cursor-not-allowed border-transparent text-muted-foreground opacity-50"
                    : active

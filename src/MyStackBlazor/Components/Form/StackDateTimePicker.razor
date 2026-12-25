@@ -26,7 +26,7 @@
                     OnChange="OnChange" OnBlur="OnInputBlurAsync">
         <SuffixTemplate>
             <button type="button" tabindex="-1" class="@ToggleButtonCls"
-                    aria-label="Open date and time picker" aria-haspopup="dialog"
+                    aria-label="@Labels.OpenDateAndTimePicker" aria-haspopup="dialog"
                     aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? PopupId : null)"
                     disabled="@(IsDisabled || ReadOnly)"
                     @onclick="ToggleAsync" @onclick:stopPropagation="true">
@@ -45,11 +45,11 @@
             {
                 <div class="hidden items-center justify-between border-b px-4 py-3 max-sm:flex">
                     <span class="text-sm font-semibold">@(Title ?? "Select date and time")</span>
-                    <button type="button" class="@ToggleButtonCls" aria-label="Close" @onclick="() => CloseFromUserAsync(refocus: true)">✕</button>
+                    <button type="button" class="@ToggleButtonCls" aria-label="@Labels.Close" @onclick="() => CloseFromUserAsync(refocus: true)">✕</button>
                 </div>
             }
 
-            <div role="tablist" aria-label="Date or time" class="flex gap-1 border-b p-2">
+            <div role="tablist" aria-label="@Labels.DateOrTime" class="flex gap-1 border-b p-2">
                 <button type="button" role="tab" aria-selected="@(!_timeTab ? "true" : "false")" class="@TabCls(!_timeTab)" @onclick="() => _timeTab = false">Date</button>
                 <button type="button" role="tab" aria-selected="@(_timeTab ? "true" : "false")" class="@TabCls(_timeTab)" @onclick="() => _timeTab = true">Time</button>
             </div>
@@ -84,6 +84,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public CalendarView View { get; set; } = CalendarView.Month;
     [Parameter] public CalendarView BottomView { get; set; } = CalendarView.Month;
     [Parameter] public CalendarView TopView { get; set; } = CalendarView.Century;

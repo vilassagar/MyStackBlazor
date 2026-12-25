@@ -27,7 +27,7 @@
                 <div class="border-b px-3 py-2">
                     <input type="text"
                            placeholder="@SearchPlaceholder"
-                           aria-label="Search"
+                           aria-label="@Labels.Search"
                            class="w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
                            value="@_search"
                            @oninput="e => _search = e.Value?.ToString() ?? string.Empty"
@@ -40,7 +40,7 @@
                         <tr class="border-b">
                             @foreach (var col in Columns)
                             {
-                                <th class="px-3 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap"
+                                <th class="px-3 py-2 text-start text-xs font-medium text-muted-foreground whitespace-nowrap"
                                     style="@(col.Width is not null ? $"width:{col.Width}" : "")">
                                     @col.Header
                                 </th>
@@ -81,6 +81,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter, EditorRequired] public IReadOnlyList<TItem>                           Items            { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<MultiColumnComboBoxColumn<TItem>> Columns         { get; set; } = [];
     [Parameter] public Func<TItem, string>?                                            GetLabel        { get; set; }

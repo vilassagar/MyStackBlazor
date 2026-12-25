@@ -17,7 +17,7 @@
 @if (_maximized)
 {
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @onclick="() => _maximized = false">
-        <div role="dialog" aria-modal="true" aria-label="Signature (enlarged)"
+        <div role="dialog" aria-modal="true" aria-label="@Labels.SignatureEnlarged"
              class="@($"relative rounded-lg border bg-background p-2 shadow-xl")"
              style="@PopupStyle"
              @onclick:stopPropagation="true"
@@ -28,6 +28,10 @@
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     /// <summary>The signature as a PNG data URL. Supports <c>@bind-Value</c>.</summary>
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
@@ -182,22 +186,22 @@
             {
                 <div class="pointer-events-none absolute inset-x-[8%] bottom-[22%] border-b border-dashed border-muted-foreground/50" aria-hidden="true"></div>
             }
-            <div class="absolute right-1 top-1 flex gap-1">
+            <div class="absolute end-1 top-1 flex gap-1">
                 @if (CanDraw && Value is not null)
                 {
-                    <button type="button" class="@ButtonCls" aria-label="Clear signature" @onclick="ClearAsync">
+                    <button type="button" class="@ButtonCls" aria-label="@Labels.ClearSignature" @onclick="ClearAsync">
                         <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                     </button>
                 }
                 @if (Maximizable && !isPopup)
                 {
-                    <button type="button" class="@ButtonCls" aria-label="Maximize signature" @onclick="() => _maximized = true">
+                    <button type="button" class="@ButtonCls" aria-label="@Labels.MaximizeSignature" @onclick="() => _maximized = true">
                         <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
                     </button>
                 }
                 @if (isPopup)
                 {
-                    <button type="button" class="@ButtonCls" aria-label="Minimize signature" @onclick="() => _maximized = false">
+                    <button type="button" class="@ButtonCls" aria-label="@Labels.MinimizeSignature" @onclick="() => _maximized = false">
                         <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
                     </button>
                 }

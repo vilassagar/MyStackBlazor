@@ -38,7 +38,7 @@
                 }
             </div>
 
-            <div class="ml-4 flex flex-1 flex-col">
+            <div class="ms-4 flex flex-1 flex-col">
                 @for (int i = 0; i < _steps.Count; i++)
                 {
                     var step = _steps[i];
@@ -84,7 +84,7 @@ else
                     {
                         var prevFilled = IsReached(idx - 1);
                         var prevColor  = _steps[idx - 1].Color;
-                        <div class="absolute right-1/2 left-0 h-0.5 rounded-full transition-colors @(prevFilled && string.IsNullOrEmpty(prevColor) ? "bg-primary" : prevFilled ? "" : "bg-border")"
+                        <div class="absolute right-1/2 start-0 h-0.5 rounded-full transition-colors @(prevFilled && string.IsNullOrEmpty(prevColor) ? "bg-primary" : prevFilled ? "" : "bg-border")"
                              style="top:@ConnectorTop;@(!string.IsNullOrEmpty(prevColor) && prevFilled ? $"background-color:{prevColor};" : "")"></div>
                     }
 
@@ -93,7 +93,7 @@ else
                     {
                         var selfFilled = IsReached(idx);
                         var selfColor  = step.Color;
-                        <div class="absolute left-1/2 right-0 h-0.5 rounded-full transition-colors @(selfFilled && string.IsNullOrEmpty(selfColor) ? "bg-primary" : selfFilled ? "" : "bg-border")"
+                        <div class="absolute left-1/2 end-0 h-0.5 rounded-full transition-colors @(selfFilled && string.IsNullOrEmpty(selfColor) ? "bg-primary" : selfFilled ? "" : "bg-border")"
                              style="top:@ConnectorTop;@(!string.IsNullOrEmpty(selfColor) && selfFilled ? $"background-color:{selfColor};" : "")"></div>
                     }
 
@@ -370,7 +370,7 @@ else
         __builder.AddAttribute(5, "disabled", _activeIndex == 0);
         __builder.AddAttribute(6, "onclick", EventCallback.Factory.Create(this, Previous));
         __builder.AddMarkupContent(7,
-            """<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Back""");
+            """<svg class="h-4 w-4 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Back""");
         __builder.CloseElement();
 
         __builder.OpenElement(8, "span");
@@ -392,7 +392,7 @@ else
         {
             __builder.AddAttribute(14, "onclick", EventCallback.Factory.Create(this, Next));
             __builder.AddMarkupContent(15,
-                """Next<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>""");
+                """Next<svg class="h-4 w-4 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>""");
         }
         __builder.CloseElement();
 

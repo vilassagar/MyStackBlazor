@@ -7,7 +7,7 @@
             <tr class="border-b transition-colors hover:bg-muted/50">
                 @foreach (var col in Columns)
                 {
-                    <th class="h-11 px-3 text-left align-middle text-xs font-medium text-muted-foreground @col.Class"
+                    <th class="h-11 px-3 text-start align-middle text-xs font-medium text-muted-foreground @col.Class"
                         style="@(col.Width is not null ? $"width:{col.Width}" : "")">
                         @col.Header
                     </th>
@@ -34,7 +34,7 @@
                                     @if (hasChildren)
                                     {
                                         <button type="button"
-                                                class="mr-1.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded hover:bg-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                                                class="me-1.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded hover:bg-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                                                 aria-label="@(expanded ? "Collapse" : "Expand") row"
                                                 @onclick="() => ToggleExpand(current)">
                                             <svg class="h-3.5 w-3.5 transition-transform duration-150 @(expanded ? "rotate-90" : "")"
@@ -47,7 +47,7 @@
                                     }
                                     else
                                     {
-                                        <span class="mr-1.5 inline-block h-5 w-5 flex-shrink-0" aria-hidden="true"></span>
+                                        <span class="me-1.5 inline-block h-5 w-5 flex-shrink-0" aria-hidden="true"></span>
                                     }
                                     @if (col.Template is not null)
                                     {

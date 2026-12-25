@@ -16,7 +16,7 @@
     @if (_open)
     {
         <div class="fixed inset-0 z-40" aria-hidden="true" @onclick="Close"></div>
-        <div class="absolute left-0 top-full z-50 mt-1 min-w-[10rem] rounded-md border bg-popover p-1 shadow-md animate-fade-in @(Align == "end" ? "right-0 left-auto" : "")">
+        <div class="absolute start-0 top-full z-50 mt-1 min-w-[10rem] rounded-md border bg-popover p-1 shadow-md animate-fade-in @(Align == "end" ? "end-0 start-auto" : "")">
             @MenuContent
         </div>
     }

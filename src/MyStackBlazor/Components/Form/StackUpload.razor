@@ -25,7 +25,7 @@
 
     @if (_files.Count > 0)
     {
-        <ul class="space-y-2" aria-label="Files">
+        <ul class="space-y-2" aria-label="@Labels.Files">
             @foreach (var file in _files)
             {
                 var f = file;
@@ -88,6 +88,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     /// <summary>Endpoint that receives each file (multipart POST).</summary>
     [Parameter] public string? SaveUrl { get; set; }
     /// <summary>Form field name of the file (default "files").</summary>
