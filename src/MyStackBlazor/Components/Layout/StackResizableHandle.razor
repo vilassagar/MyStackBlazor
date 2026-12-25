@@ -8,7 +8,7 @@
      class="@HandleClass"
      role="separator"
      tabindex="0"
-     aria-label="@AriaLabel"
+     aria-label="@(AriaLabel ?? Labels.ResizePanels)"
      aria-orientation="@(Group?.IsHorizontal == true ? "vertical" : "horizontal")"
      aria-controls="@(Group?.PanelId(_handleIndex))"
      aria-valuenow="@Format(Group?.SizeBefore(_handleIndex) ?? 0)"
@@ -36,11 +36,15 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [CascadingParameter] public StackResizablePanelGroup? Group { get; set; }
     [Parameter] public bool WithHandle { get; set; } = true;
     [Parameter] public string? Class { get; set; }
-    /// <summary>Accessible name, e.g. "Resize sidebar".</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Resize panels";
+    /// <summary>Accessible name, e.g. "Resize sidebar". Defaults to MsText.ResizePanels.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
     /// <summary>Percent of the group that one arrow key press moves the handle.</summary>
     [Parameter] public double Step { get; set; } = 5;
 

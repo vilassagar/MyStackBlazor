@@ -3,7 +3,7 @@
 
 <li role="treeitem" aria-expanded="@(_expanded && HasChildren ? "true" : "false")">
     <button type="button"
-            class="flex w-full items-center gap-1 rounded-md py-1 pr-2 text-sm hover:bg-accent hover:text-accent-foreground @(IsSelected ? "bg-accent text-accent-foreground font-medium" : "") focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            class="flex w-full items-center gap-1 rounded-md py-1 pe-2 text-sm hover:bg-accent hover:text-accent-foreground @(IsSelected ? "bg-accent text-accent-foreground font-medium" : "") focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             style="padding-left: @(Level * 1.25 + 0.5)rem"
             @onclick="Toggle">
         @if (HasChildren)

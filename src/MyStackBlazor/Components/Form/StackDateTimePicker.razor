@@ -45,7 +45,7 @@
             {
                 <div class="hidden items-center justify-between border-b px-4 py-3 max-sm:flex">
                     <span class="text-sm font-semibold">@(Title ?? "Select date and time")</span>
-                    <button type="button" class="@ToggleButtonCls" aria-label="Close" @onclick="() => CloseFromUserAsync(refocus: true)">✕</button>
+                    <button type="button" class="@ToggleButtonCls" aria-label="@Labels.Close" @onclick="() => CloseFromUserAsync(refocus: true)">✕</button>
                 </div>
             }
 
@@ -84,6 +84,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public CalendarView View { get; set; } = CalendarView.Month;
     [Parameter] public CalendarView BottomView { get; set; } = CalendarView.Month;
     [Parameter] public CalendarView TopView { get; set; } = CalendarView.Century;

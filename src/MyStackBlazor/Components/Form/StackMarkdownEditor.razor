@@ -31,7 +31,7 @@
                 }
             }
 
-            <span class="ml-auto flex rounded-md border border-border text-xs" role="group" aria-label="View mode">
+            <span class="ms-auto flex rounded-md border border-border text-xs" role="group" aria-label="View mode">
                 @foreach (var (label, mode) in new[] { ("Edit", "edit"), ("Split", "split"), ("Preview", "preview") })
                 {
                     var m = mode;
@@ -199,7 +199,7 @@
             if (line.StartsWith("### "))  { sb.Append($"<h3 class=\"mt-4 mb-1 text-lg font-semibold\">{Inline(line[4..])}</h3>"); continue; }
             if (line.StartsWith("## "))   { sb.Append($"<h2 class=\"mt-5 mb-2 text-xl font-semibold\">{Inline(line[3..])}</h2>"); continue; }
             if (line.StartsWith("# "))    { sb.Append($"<h1 class=\"mt-6 mb-2 text-2xl font-bold\">{Inline(line[2..])}</h1>"); continue; }
-            if (line.StartsWith("> "))    { sb.Append($"<blockquote class=\"my-2 border-l-4 border-border pl-4 italic text-muted-foreground\">{Inline(line[2..])}</blockquote>"); continue; }
+            if (line.StartsWith("> "))    { sb.Append($"<blockquote class=\"my-2 border-s-4 border-border ps-4 italic text-muted-foreground\">{Inline(line[2..])}</blockquote>"); continue; }
 
             if (Regex.IsMatch(line, @"^[-*_]{3,}$"))
             { sb.Append("<hr class=\"my-4 border-border\" />"); continue; }

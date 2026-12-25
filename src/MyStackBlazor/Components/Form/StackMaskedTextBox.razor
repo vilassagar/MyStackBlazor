@@ -35,7 +35,7 @@
                @onchange="OnChangeAsync" />
         @if (ShowClearButton && !IsDisabled && !ReadOnly && _slots.Any(s => s is not null))
         {
-            <button type="button" tabindex="-1" aria-label="Clear"
+            <button type="button" tabindex="-1" aria-label="@Labels.Clear"
                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     @onmousedown:preventDefault="true" @onclick="ClearAsync">
                 <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
@@ -46,6 +46,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public Expression<Func<string?>>? ValueExpression { get; set; }

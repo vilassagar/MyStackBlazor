@@ -5,7 +5,7 @@
         @if (ShowToggle)
         {
             <button type="button"
-                    class="absolute right-2 top-2 p-1.5 rounded-md hover:bg-accent"
+                    class="absolute end-2 top-2 p-1.5 rounded-md hover:bg-accent"
                     @onclick="Toggle"
                     aria-label="@(IsCollapsed ? "Expand sidebar" : "Collapse sidebar")">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform @(IsCollapsed ? "rotate-180" : "")" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -37,7 +37,7 @@
     [Parameter] public string? Class { get; set; }
 
     private string ComputedClass =>
-        $"relative flex flex-col border-r bg-background transition-all duration-300 ease-in-out {Class}".Trim();
+        $"relative flex flex-col border-e bg-background transition-all duration-300 ease-in-out {Class}".Trim();
 
     private string Width => IsCollapsed ? CollapsedWidth : ExpandedWidth;
 

@@ -29,7 +29,7 @@
                             @group.Key
                             @if (ShowGroupCount)
                             {
-                                <span class="ml-1 font-normal opacity-70">(@group.Items.Count)</span>
+                                <span class="ms-1 font-normal opacity-70">(@group.Items.Count)</span>
                             }
                         </StackListSubheader>
                     }
@@ -85,7 +85,7 @@
     private RenderFragment RenderItem(TItem item) => __b =>
     {
         __b.OpenElement(0, "div");
-        __b.AddAttribute(1, "class", $"{ItemClass} {(OnItemClick.HasDelegate ? "cursor-pointer" : "")} {(IsSelected(item) ? "bg-primary/10 border-l-2 border-primary" : "")}");
+        __b.AddAttribute(1, "class", $"{ItemClass} {(OnItemClick.HasDelegate ? "cursor-pointer" : "")} {(IsSelected(item) ? "bg-primary/10 border-s-2 border-primary" : "")}");
         if (GroupBy is not null) __b.AddAttribute(2, "role", "listitem");
         __b.AddAttribute(3, "onclick", EventCallback.Factory.Create(this, () => ClickItem(item)));
         if (ItemTemplate is not null)

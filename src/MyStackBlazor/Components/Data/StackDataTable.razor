@@ -28,7 +28,7 @@
                     @foreach (var col in Columns)
                     {
                         var c = col;
-                        <th class="h-12 cursor-pointer select-none px-4 text-left align-middle font-medium text-muted-foreground @c.Class"
+                        <th class="h-12 cursor-pointer select-none px-4 text-start align-middle font-medium text-muted-foreground @c.Class"
                             aria-sort="@(c.Sortable ? (_sortColumn == c.Key ? (_sortAscending ? "ascending" : "descending") : "none") : null)"
                             @onclick="() => SortBy(c)">
                             <div class="flex items-center gap-1">

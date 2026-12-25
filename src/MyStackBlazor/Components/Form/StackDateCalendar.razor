@@ -15,8 +15,8 @@
 
     <!-- ── Header ────────────────────────────────────────────────── -->
     <div class="flex items-center gap-1 px-3 pt-3">
-        <button type="button" class="@NavButtonCls" aria-label="Previous" disabled="@(!CanNavigate(-1))" @onclick="() => NavigateBy(-1)">
-            <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="15 18 9 12 15 6" /></svg>
+        <button type="button" class="@NavButtonCls" aria-label="@Labels.Previous" disabled="@(!CanNavigate(-1))" @onclick="() => NavigateBy(-1)">
+            <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="15 18 9 12 15 6" /></svg>
         </button>
         <div class="@($"flex flex-1 justify-around gap-4 {(Orientation == CalendarOrientation.Vertical ? "flex-col items-center gap-0" : "")}")">
             @if (HeaderTemplate is not null)
@@ -35,10 +35,10 @@
                 </button>
             }
         </div>
-        <button type="button" class="@NavButtonCls" aria-label="Next" disabled="@(!CanNavigate(1))" @onclick="() => NavigateBy(1)">
-            <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="9 18 15 12 9 6" /></svg>
+        <button type="button" class="@NavButtonCls" aria-label="@Labels.Next" disabled="@(!CanNavigate(1))" @onclick="() => NavigateBy(1)">
+            <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="9 18 15 12 9 6" /></svg>
         </button>
-        <button type="button" class="ml-1 rounded-md px-2 py-1 text-xs font-medium text-primary hover:underline disabled:opacity-40"
+        <button type="button" class="ms-1 rounded-md px-2 py-1 text-xs font-medium text-primary hover:underline disabled:opacity-40"
                 disabled="@IsDateDisabled(DateTime.Today)" @onclick="GoToTodayAsync">Today</button>
     </div>
 
@@ -61,6 +61,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     // ── Selection ────────────────────────────────────────────────────────────
     [Parameter] public CalendarSelectionMode SelectionMode { get; set; } = CalendarSelectionMode.Single;
 
@@ -543,8 +547,8 @@
 
         var cellCls = $"flex {height} items-center justify-center " +
                       (inRange ? "bg-primary/15 " : "") +
-                      (isStart && rangeEnd is not null && !isEnd ? "rounded-l-md bg-primary/15 " : "") +
-                      (isEnd && rangeStart is not null && !isStart ? "rounded-r-md bg-primary/15 " : "") +
+                      (isStart && rangeEnd is not null && !isEnd ? "rounded-s-md bg-primary/15 " : "") +
+                      (isEnd && rangeStart is not null && !isStart ? "rounded-e-md bg-primary/15 " : "") +
                       (disabled ? "pointer-events-none opacity-40 " : "cursor-pointer ") +
                       extra;
         var innerCls = $"flex {height} w-full max-w-12 items-center justify-center rounded-md text-sm transition-colors " +

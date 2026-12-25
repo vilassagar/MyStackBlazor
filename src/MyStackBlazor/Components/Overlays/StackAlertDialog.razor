@@ -18,7 +18,7 @@
              @onkeydown:stopPropagation="true"
              class="@($"relative z-50 grid w-full max-w-lg gap-4 border bg-background p-6 shadow-lg animate-fade-in sm:rounded-lg {Class}".Trim())"
              @attributes="AdditionalAttributes">
-            <div class="flex flex-col space-y-2 text-center sm:text-left">
+            <div class="flex flex-col space-y-2 text-center sm:text-start">
                 @if (Title is not null)
                 {
                     <h2 id="@TitleId" class="text-lg font-semibold">@Title</h2>

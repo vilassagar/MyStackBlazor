@@ -75,7 +75,7 @@
             <button type="button"
                     tabindex="-1"
                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                    aria-label="Clear"
+                    aria-label="@Labels.Clear"
                     @onclick="ClearAsync"
                     @onclick:stopPropagation="true">
                 <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
@@ -103,7 +103,7 @@
                     <span class="text-sm font-semibold">@(Title ?? DefaultText ?? "Select")</span>
                     <button type="button"
                             class="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
-                            aria-label="Close"
+                            aria-label="@Labels.Close"
                             @onclick="() => CloseFromUserAsync(true)">
                         <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                             <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
@@ -231,6 +231,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     // ── Data ─────────────────────────────────────────────────────────────────
     /// <summary>The items to show. Ignored when <see cref="OnRead"/> is set.</summary>
     [Parameter] public IEnumerable<TItem>? Data { get; set; }
@@ -1141,7 +1145,7 @@
     };
 
     private string TriggerCls =>
-        "flex w-full select-none items-center justify-between gap-2 text-left ring-offset-background transition-colors " +
+        "flex w-full select-none items-center justify-between gap-2 text-start ring-offset-background transition-colors " +
         "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 " +
         $"{SizeCls} {RoundedCls} {FillCls} " +
         (_open ? "ring-2 ring-ring ring-offset-2 " : "") +
@@ -1152,7 +1156,7 @@
         "fixed inset-0 z-40" + (AdaptiveMode == AdaptiveMode.Auto ? " max-sm:bg-black/40" : "");
 
     private string PopupCls =>
-        "absolute left-0 top-full z-50 mt-1 min-w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
+        "absolute start-0 top-full z-50 mt-1 min-w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
         (AdaptiveMode == AdaptiveMode.Auto
             ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:mt-0 max-sm:w-full! max-sm:max-w-none! max-sm:rounded-b-none max-sm:rounded-t-xl "
             : "") +

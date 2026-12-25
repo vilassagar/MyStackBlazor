@@ -16,7 +16,7 @@
                     @FileIcon
                     <span class="truncate text-sm font-medium text-foreground">@FileName</span>
                 </div>
-                <div class="ml-4 flex flex-shrink-0 items-center gap-2">
+                <div class="ms-4 flex flex-shrink-0 items-center gap-2">
                     @if (!string.IsNullOrEmpty(_sourceUrl))
                     {
                         <a href="@_sourceUrl" download="@FileName" target="_blank"
@@ -31,7 +31,7 @@
                     <button type="button"
                             class="rounded-sm p-1.5 opacity-70 transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring"
                             @onclick="CloseViewer"
-                            aria-label="Close">
+                            aria-label="@Labels.Close">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <line x1="18" y1="6" x2="6" y2="18" />
                             <line x1="6" y1="6" x2="18" y2="18" />
@@ -92,6 +92,10 @@
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     private enum ViewMode { Image, Pdf, Text, Unsupported }
 
     [Parameter] public string? Url { get; set; }

@@ -16,12 +16,16 @@
         }
         else
         {
-            <span class="sr-only">Loading...</span>
+            <span class="sr-only">@Labels.Loading</span>
         }
     </div>
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public bool Visible { get; set; } = true;
     [Parameter] public bool FullScreen { get; set; }
     [Parameter] public string? Text { get; set; }

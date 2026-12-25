@@ -55,7 +55,7 @@ else
                         }
                         @if (IsStreaming)
                         {
-                            <span class="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-sm bg-current align-text-bottom" aria-hidden="true"></span>
+                            <span class="ms-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-sm bg-current align-text-bottom" aria-hidden="true"></span>
                         }
                     </div>
                 }
@@ -104,8 +104,8 @@ else
 
     private string BubbleClass => Role switch
     {
-        ChatRole.User => "bg-primary text-primary-foreground rounded-br-sm",
-        _              => "bg-muted text-foreground rounded-bl-sm",
+        ChatRole.User => "bg-primary text-primary-foreground rounded-ee-sm",
+        _              => "bg-muted text-foreground rounded-es-sm",
     };
 
     private async Task CopyContent()

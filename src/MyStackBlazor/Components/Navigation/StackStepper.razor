@@ -72,7 +72,7 @@
     }
     else
     {
-        <nav aria-label="Progress" class="flex items-center">
+        <nav aria-label="@Labels.Progress" class="flex items-center">
             @for (var i = 0; i < _steps.Count; i++)
             {
                 var idx      = i;
@@ -132,7 +132,7 @@
                     class="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
                     disabled="@(_currentStep == 0)"
                     @onclick="Previous">
-                <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
                 Back
@@ -148,7 +148,7 @@
                         class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                         @onclick="Next">
                     Next
-                    <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
                 </button>
@@ -169,6 +169,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public bool ShowNavigation { get; set; } = true;
     [Parameter] public bool Linear { get; set; } = true;

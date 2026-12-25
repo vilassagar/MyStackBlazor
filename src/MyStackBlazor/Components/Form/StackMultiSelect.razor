@@ -88,7 +88,7 @@
                    @onblur="OnBlurAsync" />
         </div>
 
-        <div class="ml-1 flex shrink-0 items-center gap-1 self-center">
+        <div class="ms-1 flex shrink-0 items-center gap-1 self-center">
             @if (ShowClearButton && CanEdit && _selected.Count > 0)
             {
                 <button type="button" tabindex="-1" aria-label="Clear all"
@@ -109,7 +109,7 @@
             {
                 <div class="hidden items-center justify-between border-b px-4 py-3 max-sm:flex">
                     <span class="text-sm font-semibold">@(Title ?? Placeholder ?? "Select")</span>
-                    <button type="button" class="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent" aria-label="Close" @onclick="() => CloseFromUserAsync()">✕</button>
+                    <button type="button" class="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent" aria-label="@Labels.Close" @onclick="() => CloseFromUserAsync()">✕</button>
                 </div>
             }
             @if (HeaderTemplate is not null)
@@ -122,12 +122,12 @@
                 var selectable = _view.Where(i => !IsItemDisabled(i)).ToList();
                 var all = selectable.Count > 0 && selectable.All(IsSelected);
                 var some = !all && selectable.Any(IsSelected);
-                <button type="button" class="flex w-full items-center gap-2.5 border-b px-3 py-2 text-left text-sm transition-colors hover:bg-accent" @onclick="() => ToggleAllAsync(selectable)">
+                <button type="button" class="flex w-full items-center gap-2.5 border-b px-3 py-2 text-start text-sm transition-colors hover:bg-accent" @onclick="() => ToggleAllAsync(selectable)">
                     @Checkbox(all, some)
                     <span class="font-medium">Select All</span>
                     @if (ShowCount)
                     {
-                        <span class="ml-auto text-xs text-muted-foreground">@_selected.Count / @selectable.Count</span>
+                        <span class="ms-auto text-xs text-muted-foreground">@_selected.Count / @selectable.Count</span>
                     }
                 </button>
             }
@@ -199,6 +199,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     // ── Data & value ─────────────────────────────────────────────────────────
     [Parameter] public IEnumerable<TItem>? Data { get; set; }
     [Parameter] public string TextField { get; set; } = "Text";
@@ -773,12 +777,12 @@
     }
 
     private const string TagCls =
-        "inline-flex max-w-[160px] shrink-0 items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-2.5 pr-1 text-xs font-medium text-primary ring-1 ring-primary/20";
+        "inline-flex max-w-[160px] shrink-0 items-center gap-1 rounded-full bg-primary/10 py-0.5 ps-2.5 pe-1 text-xs font-medium text-primary ring-1 ring-primary/20";
     private const string TagRemoveCls =
         "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[9px] leading-none transition-colors hover:bg-primary/20";
 
     private string PopupCls =>
-        "absolute left-0 top-full z-50 mt-1 min-w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
+        "absolute start-0 top-full z-50 mt-1 min-w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
         (AdaptiveMode == AdaptiveMode.Auto
             ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:mt-0 max-sm:w-full! max-sm:max-w-none! max-sm:rounded-b-none max-sm:rounded-t-xl "
             : "") +

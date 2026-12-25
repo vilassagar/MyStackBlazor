@@ -6,8 +6,8 @@
 @* Both live regions stay in the DOM so screen readers register them before a toast arrives.
    Only destructive toasts interrupt (role=alert); the rest are announced politely (role=status).
    Auto-dismiss pauses while the pointer is on a toast or focus is inside the region (WCAG 2.2.1). *@
-<section aria-label="@AriaLabel"
-         class="fixed bottom-0 right-0 z-[100] flex flex-col-reverse gap-2 p-4 max-w-[420px] w-full pointer-events-none"
+<section aria-label="@(AriaLabel ?? Labels.Notifications)"
+         class="fixed bottom-0 end-0 z-[100] flex flex-col-reverse gap-2 p-4 max-w-[420px] w-full pointer-events-none"
          @onfocusin="() => SetFocused(true)"
          @onfocusout="() => SetFocused(false)">
     <div role="status" aria-live="polite" class="flex flex-col-reverse gap-2">
@@ -25,8 +25,12 @@
 </section>
 
 @code {
-    /// <summary>Accessible name of the notifications region.</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Notifications";
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
+    /// <summary>Accessible name of the notifications region. Defaults to MsText.Notifications.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
 
     /// <summary>Pause auto-dismiss while a toast is hovered or focused. On by default.</summary>
     [Parameter] public bool PauseOnHover { get; set; } = true;
@@ -61,7 +65,7 @@
             <button type="button"
                     class="inline-grid min-h-6 min-w-6 shrink-0 place-items-center rounded-md p-1 opacity-70 hover:opacity-100"
                     @onclick="() => ToastSvc.Remove(toast.Id)"
-                    aria-label="Dismiss">
+                    aria-label="@Labels.Dismiss">
                 <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>

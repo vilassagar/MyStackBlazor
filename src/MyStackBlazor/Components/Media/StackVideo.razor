@@ -83,7 +83,7 @@
     @* Live badge *@
     @if (Live && !_hasError)
     {
-        <span class="absolute left-3 top-3 flex items-center gap-1.5 rounded bg-black/60 px-2 py-1 text-xs font-semibold text-white">
+        <span class="absolute start-3 top-3 flex items-center gap-1.5 rounded bg-black/60 px-2 py-1 text-xs font-semibold text-white">
             <span class="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse" aria-hidden="true"></span> LIVE
         </span>
     }
@@ -166,12 +166,12 @@
                     </button>
                     @if (_showRateMenu)
                     {
-                        <div class="absolute bottom-full right-0 mb-1 w-16 overflow-hidden rounded-md bg-neutral-900/95 py-1 text-xs shadow-lg" role="menu">
+                        <div class="absolute bottom-full end-0 mb-1 w-16 overflow-hidden rounded-md bg-neutral-900/95 py-1 text-xs shadow-lg" role="menu">
                             @foreach (var r in PlaybackRates)
                             {
                                 var rate = r;
                                 <button type="button" role="menuitem"
-                                        class="block w-full px-2 py-1 text-left hover:bg-white/10 @(rate == _playbackRate ? "font-semibold text-white" : "text-white/75")"
+                                        class="block w-full px-2 py-1 text-start hover:bg-white/10 @(rate == _playbackRate ? "font-semibold text-white" : "text-white/75")"
                                         @onclick="() => SetRate(rate)">
                                     @rate.ToString("0.##", CultureInfo.InvariantCulture)x
                                 </button>

@@ -35,7 +35,7 @@
                     <span class="text-sm font-semibold">@(Title ?? "Select range")</span>
                     <button type="button"
                             class="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
-                            aria-label="Close"
+                            aria-label="@Labels.Close"
                             @onclick="() => CloseFromUserAsync(refocus: true)">
                         <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                             <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
@@ -48,10 +48,10 @@
             <div class="flex items-center gap-1 px-3 pt-3">
                 <button type="button"
                         class="@NavButtonCls"
-                        aria-label="Previous"
+                        aria-label="@Labels.Previous"
                         disabled="@(!CanNavigate(-1))"
                         @onclick="() => Navigate(-1)">
-                    <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="15 18 9 12 15 6" /></svg>
+                    <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="15 18 9 12 15 6" /></svg>
                 </button>
                 <div class="flex flex-1 justify-around gap-4">
                     @foreach (var panel in Panels)
@@ -67,10 +67,10 @@
                 </div>
                 <button type="button"
                         class="@NavButtonCls"
-                        aria-label="Next"
+                        aria-label="@Labels.Next"
                         disabled="@(!CanNavigate(1))"
                         @onclick="() => Navigate(1)">
-                    <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="9 18 15 12 9 6" /></svg>
+                    <svg class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="9 18 15 12 9 6" /></svg>
                 </button>
             </div>
 
@@ -101,6 +101,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     // ── Value ────────────────────────────────────────────────────────────────
     [Parameter] public T? StartValue { get; set; }
     [Parameter] public EventCallback<T?> StartValueChanged { get; set; }
@@ -749,7 +753,7 @@
                 <button type="button"
                         tabindex="-1"
                         class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                        aria-label="Clear"
+                        aria-label="@Labels.Clear"
                         @onclick="ClearAsync">
                     <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                         <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
@@ -854,8 +858,8 @@
 
         var cellCls = $"flex {height} items-center justify-center " +
                       (inRange ? "bg-primary/15 " : "") +
-                      (isStart && rangeEnd is not null && !isEnd ? "rounded-l-md bg-primary/15 " : "") +
-                      (isEnd && rangeStart is not null && !isStart ? "rounded-r-md bg-primary/15 " : "") +
+                      (isStart && rangeEnd is not null && !isEnd ? "rounded-s-md bg-primary/15 " : "") +
+                      (isEnd && rangeStart is not null && !isStart ? "rounded-e-md bg-primary/15 " : "") +
                       (disabled ? "pointer-events-none opacity-40 " : "cursor-pointer ") +
                       extra;
 
@@ -921,7 +925,7 @@
         "fixed inset-0 z-40" + (AdaptiveMode == AdaptiveMode.Auto ? " max-sm:bg-black/40" : "");
 
     private string PopupCls =>
-        "absolute left-0 top-full z-50 mt-1 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
+        "absolute start-0 top-full z-50 mt-1 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg animate-fade-in " +
         (AdaptiveMode == AdaptiveMode.Auto
             ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:mt-0 max-sm:max-h-[85vh] max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-xl "
             : "") +

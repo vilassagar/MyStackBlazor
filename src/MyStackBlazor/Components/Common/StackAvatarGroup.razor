@@ -36,7 +36,7 @@
 
     private int Overflow => Math.Max(0, (Total ?? Avatars.Count) - (Max > 0 ? Math.Min(Max, Avatars.Count) : Avatars.Count));
 
-    private string SpacingClass => Spacing switch { "tight" => "-ml-4", "loose" => "-ml-1", _ => "-ml-2.5" };
+    private string SpacingClass => Spacing switch { "tight" => "-ms-4", "loose" => "-ms-1", _ => "-ms-2.5" };
 
     private static string? InitialsOf(string? name)
     {

@@ -15,7 +15,7 @@
 <span class="@BoxCls" style="@(Width is null ? null : $"width:{Width}")" title="@Title">
     @if (TextBoxPrefixTemplate is not null)
     {
-        <span class="@($"flex shrink-0 items-center text-muted-foreground {(ShowPrefixSeparator ? "border-r border-input pr-2" : "")}")">@TextBoxPrefixTemplate</span>
+        <span class="@($"flex shrink-0 items-center text-muted-foreground {(ShowPrefixSeparator ? "border-e border-input pe-2" : "")}")">@TextBoxPrefixTemplate</span>
     }
 
     <input @ref="_input"
@@ -47,7 +47,7 @@
         <button type="button"
                 tabindex="-1"
                 class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                aria-label="Clear"
+                aria-label="@Labels.Clear"
                 @onmousedown:preventDefault="true"
                 @onclick="ClearAsync">
             <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
@@ -58,11 +58,15 @@
 
     @if (TextBoxSuffixTemplate is not null)
     {
-        <span class="@($"flex shrink-0 items-center text-muted-foreground {(ShowSuffixSeparator ? "border-l border-input pl-2" : "")}")">@TextBoxSuffixTemplate</span>
+        <span class="@($"flex shrink-0 items-center text-muted-foreground {(ShowSuffixSeparator ? "border-s border-input ps-2" : "")}")">@TextBoxSuffixTemplate</span>
     }
 </span>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     // ── Value ────────────────────────────────────────────────────────────────
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }

@@ -37,7 +37,7 @@
     {
         <div class="fixed inset-0 z-40" @onclick="() => CloseFromUserAsync(refocus: false)" aria-hidden="true"></div>
         <div role="dialog" aria-label="@(Title ?? "Color picker")"
-             class="@($"absolute left-0 top-full z-50 mt-1 shadow-lg {(AdaptiveMode == AdaptiveMode.Auto ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:mt-0" : "")} {PopupClass}".TrimEnd())">
+             class="@($"absolute start-0 top-full z-50 mt-1 shadow-lg {(AdaptiveMode == AdaptiveMode.Auto ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:mt-0" : "")} {PopupClass}".TrimEnd())">
             <StackFlatColorPicker Value="@Value" ValueChanged="OnPickedAsync" OnCancel="() => CloseFromUserAsync(refocus: true)"
                                   Views="EffectiveViews" View="View" ViewChanged="ViewChanged" ValueFormat="ValueFormat"
                                   ShowPreview="ShowPreview" ShowButtons="ShowButtons" ShowClearButton="ShowClearButton"

@@ -29,7 +29,7 @@
             else
             {
                 <StackSpinner />
-                <span class="sr-only">Loading more</span>
+                <span class="sr-only">@Labels.LoadingMore</span>
             }
         </div>
     }
@@ -62,6 +62,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     private readonly string _containerId = $"msb-inf-{Guid.NewGuid():N}";
     private readonly string _sentinelId = $"msb-inf-s-{Guid.NewGuid():N}";
     private DotNetObjectReference<StackInfiniteScroll>? _selfRef;

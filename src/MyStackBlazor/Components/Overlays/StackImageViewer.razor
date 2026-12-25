@@ -70,8 +70,8 @@
                         @onclick="PrevImage"
                         disabled="@(CurrentIndex == 0)"
                         title="Previous (←)"
-                        class="absolute left-3 z-20 rounded-full bg-black/40 p-3 text-white transition-all hover:bg-black/70 disabled:pointer-events-none disabled:opacity-20">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="absolute start-3 z-20 rounded-full bg-black/40 p-3 text-white transition-all hover:bg-black/70 disabled:pointer-events-none disabled:opacity-20">
+                    <svg class="h-5 w-5 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
@@ -90,8 +90,8 @@
                         @onclick="NextImage"
                         disabled="@(CurrentIndex == Images.Count - 1)"
                         title="Next (→)"
-                        class="absolute right-3 z-20 rounded-full bg-black/40 p-3 text-white transition-all hover:bg-black/70 disabled:pointer-events-none disabled:opacity-20">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="absolute end-3 z-20 rounded-full bg-black/40 p-3 text-white transition-all hover:bg-black/70 disabled:pointer-events-none disabled:opacity-20">
+                    <svg class="h-5 w-5 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </button>

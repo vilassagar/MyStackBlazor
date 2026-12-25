@@ -5,13 +5,13 @@
     <!-- Badge -->
     @if (!string.IsNullOrEmpty(Item.BadgeText))
     {
-        <span class="absolute left-3 top-3 z-10 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+        <span class="absolute start-3 top-3 z-10 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
             @Item.BadgeText
         </span>
     }
     @if (!Item.IsInStock)
     {
-        <span class="absolute right-3 top-3 z-10 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+        <span class="absolute end-3 top-3 z-10 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
             Out of stock
         </span>
     }

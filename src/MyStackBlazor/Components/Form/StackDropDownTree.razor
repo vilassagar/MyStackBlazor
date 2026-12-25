@@ -44,7 +44,7 @@
                     var fk  = hasKids;
                     var exp = _expanded.Contains(fi);
                     var sel = EqualityComparer<TItem>.Default.Equals(fi, Value);
-                    <div class="flex cursor-pointer select-none items-center gap-1 rounded-sm py-1.5 pr-2 text-sm transition-colors @(sel ? "bg-accent font-medium" : "hover:bg-accent/60")"
+                    <div class="flex cursor-pointer select-none items-center gap-1 rounded-sm py-1.5 pe-2 text-sm transition-colors @(sel ? "bg-accent font-medium" : "hover:bg-accent/60")"
                          style="padding-left:@(8 + fl * 16)px"
                          role="treeitem"
                          aria-expanded="@(fk ? (exp ? "true" : "false") : null)"

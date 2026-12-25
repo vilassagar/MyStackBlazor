@@ -10,19 +10,19 @@
     <table class="w-full caption-bottom text-sm" role="grid" aria-label="@(Title ?? "Pivot grid")">
         <thead class="[&_tr]:border-b">
             <tr class="border-b bg-muted/50">
-                <th class="min-w-32 px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">
+                <th class="min-w-32 px-3 py-2.5 text-start text-xs font-medium text-muted-foreground">
                     @(RowLabel ?? "")
                 </th>
                 @foreach (var colKey in _colKeys)
                 {
-                    <th class="whitespace-nowrap px-3 py-2.5 text-right text-xs font-medium text-muted-foreground"
+                    <th class="whitespace-nowrap px-3 py-2.5 text-end text-xs font-medium text-muted-foreground"
                         role="columnheader">
                         @colKey
                     </th>
                 }
                 @if (ShowTotals)
                 {
-                    <th class="whitespace-nowrap px-3 py-2.5 text-right text-xs font-semibold text-foreground">
+                    <th class="whitespace-nowrap px-3 py-2.5 text-end text-xs font-semibold text-foreground">
                         Total
                     </th>
                 }
@@ -37,13 +37,13 @@
                     @foreach (var colKey in _colKeys)
                     {
                         var ck = colKey;
-                        <td class="px-3 py-2 text-right tabular-nums text-muted-foreground" role="gridcell">
+                        <td class="px-3 py-2 text-end tabular-nums text-muted-foreground" role="gridcell">
                             @FormatNum(GetCell(rk, ck))
                         </td>
                     }
                     @if (ShowTotals)
                     {
-                        <td class="px-3 py-2 text-right tabular-nums font-semibold text-foreground" role="gridcell">
+                        <td class="px-3 py-2 text-end tabular-nums font-semibold text-foreground" role="gridcell">
                             @FormatNum(_colKeys.Sum(ck => GetCell(rk, ck)))
                         </td>
                     }
@@ -68,11 +68,11 @@
                     @foreach (var colKey in _colKeys)
                     {
                         var ck = colKey;
-                        <td class="px-3 py-2 text-right tabular-nums font-semibold text-foreground">
+                        <td class="px-3 py-2 text-end tabular-nums font-semibold text-foreground">
                             @FormatNum(_rowKeys.Sum(rk => GetCell(rk, ck)))
                         </td>
                     }
-                    <td class="px-3 py-2 text-right tabular-nums font-bold text-foreground">
+                    <td class="px-3 py-2 text-end tabular-nums font-bold text-foreground">
                         @FormatNum(_rowKeys.Sum(rk => _colKeys.Sum(ck => GetCell(rk, ck))))
                     </td>
                 </tr>

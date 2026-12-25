@@ -28,7 +28,7 @@
     <span class="relative flex min-w-0 flex-1 items-center whitespace-nowrap">
         @if (ShowPlaceholder)
         {
-            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center text-muted-foreground" aria-hidden="true">@Placeholder</span>
+            <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center text-muted-foreground" aria-hidden="true">@Placeholder</span>
         }
         <span class="@($"flex items-center {(ShowPlaceholder ? "opacity-0" : "")}")">
             @for (var i = 0; i < _format.Tokens.Count; i++)
@@ -66,7 +66,7 @@
         <button type="button"
                 tabindex="-1"
                 class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                aria-label="Clear"
+                aria-label="@Labels.Clear"
                 @onclick="ClearAsync"
                 @onclick:stopPropagation="true">
             <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
@@ -79,6 +79,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     // ── Value ────────────────────────────────────────────────────────────────
     [Parameter] public T? Value { get; set; }
     [Parameter] public EventCallback<T?> ValueChanged { get; set; }

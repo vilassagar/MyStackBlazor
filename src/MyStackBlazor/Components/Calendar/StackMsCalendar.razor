@@ -13,30 +13,30 @@
                     @onclick="GoToToday">
                 Today
             </button>
-            <button type="button" class="rounded-md p-1.5 hover:bg-accent transition-colors" @onclick="NavigatePrev" aria-label="Previous">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <button type="button" class="rounded-md p-1.5 hover:bg-accent transition-colors" @onclick="NavigatePrev" aria-label="@Labels.Previous">
+                <svg class="h-4 w-4 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </button>
-            <button type="button" class="rounded-md p-1.5 hover:bg-accent transition-colors" @onclick="NavigateNext" aria-label="Next">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <button type="button" class="rounded-md p-1.5 hover:bg-accent transition-colors" @onclick="NavigateNext" aria-label="@Labels.Next">
+                <svg class="h-4 w-4 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
-            <h2 class="ml-1 min-w-[140px] text-sm font-semibold sm:text-base">@PeriodLabel</h2>
+            <h2 class="ms-1 min-w-[140px] text-sm font-semibold sm:text-base">@PeriodLabel</h2>
         </div>
         <!-- Right: search · focus · views · add -->
         <div class="flex items-center gap-2 flex-wrap">
             <!-- Search -->
             <div class="relative">
-                <svg class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
                 </svg>
                 <input type="text"
-                       class="h-8 rounded-md border bg-background pl-8 pr-8 text-xs placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring w-40"
+                       class="h-8 rounded-md border bg-background ps-8 pe-8 text-xs placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring w-40"
                        placeholder="Search events…"
                        value="@_searchQuery"
                        @oninput="@(e => _searchQuery = e.Value?.ToString() ?? "")" />
                 @if (!string.IsNullOrEmpty(_searchQuery))
                 {
                     <button type="button"
-                            class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            class="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                             @onclick="@(() => _searchQuery = "")">
                         <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
@@ -49,7 +49,7 @@
                         @onclick="@(() => _focusMode = FocusMode.Individual)"
                         title="Show my events only">Individual</button>
                 <button type="button"
-                        class="border-l px-2.5 py-1.5 transition-colors @(_focusMode == FocusMode.Department ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
+                        class="border-s px-2.5 py-1.5 transition-colors @(_focusMode == FocusMode.Department ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
                         @onclick="@(() => _focusMode = FocusMode.Department)"
                         title="Show all team calendars">Department</button>
             </div>
@@ -59,19 +59,19 @@
                         class="px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Day ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
                         @onclick="@(() => SetView(CalendarViewMode.Day))">Day</button>
                 <button type="button"
-                        class="border-l px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Week ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
+                        class="border-s px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Week ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
                         @onclick="@(() => SetView(CalendarViewMode.Week))">Week</button>
                 <button type="button"
-                        class="border-l px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Month ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
+                        class="border-s px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Month ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
                         @onclick="@(() => SetView(CalendarViewMode.Month))">Month</button>
                 <button type="button"
-                        class="border-l px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Year ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
+                        class="border-s px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Year ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
                         @onclick="@(() => SetView(CalendarViewMode.Year))">Year</button>
                 <button type="button"
-                        class="border-l px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Agenda ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
+                        class="border-s px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Agenda ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
                         @onclick="@(() => SetView(CalendarViewMode.Agenda))">Agenda</button>
                 <button type="button"
-                        class="border-l px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Timeline ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
+                        class="border-s px-2.5 py-1.5 transition-colors @(_view == CalendarViewMode.Timeline ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
                         @onclick="@(() => SetView(CalendarViewMode.Timeline))">Timeline</button>
             </div>
             <!-- Add button -->
@@ -96,17 +96,17 @@
         <!-- ── Sidebar ────────────────────────────────── -->
         @if (ShowMiniCalendar)
         {
-            <aside class="hidden lg:flex w-56 flex-shrink-0 flex-col gap-4 border-r p-3 overflow-y-auto">
+            <aside class="hidden lg:flex w-56 flex-shrink-0 flex-col gap-4 border-e p-3 overflow-y-auto">
 
                 <!-- Mini month nav -->
                 <div>
                     <div class="mb-2 flex items-center justify-between">
-                        <button type="button" class="rounded p-1 hover:bg-accent" @onclick="PrevMiniMonth" aria-label="Previous month">
-                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        <button type="button" class="rounded p-1 hover:bg-accent" @onclick="PrevMiniMonth" aria-label="@Labels.PreviousMonth">
+                            <svg class="h-3.5 w-3.5 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                         </button>
                         <span class="text-xs font-semibold">@_miniMonth.ToString("MMM yyyy")</span>
-                        <button type="button" class="rounded p-1 hover:bg-accent" @onclick="NextMiniMonth" aria-label="Next month">
-                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        <button type="button" class="rounded p-1 hover:bg-accent" @onclick="NextMiniMonth" aria-label="@Labels.NextMonth">
+                            <svg class="h-3.5 w-3.5 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </button>
                     </div>
                     <div class="grid grid-cols-7 mb-1">
@@ -145,7 +145,7 @@
                     <p class="mb-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Calendars</p>
                     <!-- My Calendar -->
                     <button type="button"
-                            class="flex w-full items-center gap-2 rounded px-1 py-1.5 text-left hover:bg-accent transition-colors"
+                            class="flex w-full items-center gap-2 rounded px-1 py-1.5 text-start hover:bg-accent transition-colors"
                             @onclick="@(() => _showMyCalendar = !_showMyCalendar)">
                         <span class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border-2 transition-colors"
                               style="@(_showMyCalendar ? "background-color:#3b82f6;border-color:#3b82f6;" : "border-color:#9ca3af;")">
@@ -161,7 +161,7 @@
                         var p = person;
                         var hex = GetColor(p.Color).Hex;
                         <button type="button"
-                                class="flex w-full items-center gap-2 rounded px-1 py-1.5 text-left hover:bg-accent transition-colors"
+                                class="flex w-full items-center gap-2 rounded px-1 py-1.5 text-start hover:bg-accent transition-colors"
                                 @onclick="@(() => p.IsVisible = !p.IsVisible)">
                             <span class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border-2 transition-colors"
                                   style="@(p.IsVisible ? $"background-color:{hex};border-color:{hex};" : $"border-color:{hex};")">
@@ -190,7 +190,7 @@
                             var c = cat;
                             var isActive = _filterCategory == c;
                             <button type="button"
-                                    class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs transition-colors
+                                    class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-start text-xs transition-colors
                                            @(isActive ? "bg-primary/10 text-primary font-semibold" : "text-muted-foreground hover:bg-accent hover:text-foreground")"
                                     @onclick="@(() => _filterCategory = isActive ? null : c)">
                                 <span class="h-2 w-2 flex-shrink-0 rounded-full @(isActive ? "bg-primary" : "bg-muted-foreground/40")"></span>
@@ -251,7 +251,7 @@
                                     var moreCount = dayEvts.Count - visibleEvts.Count;
                                     var capturedDay = day;
 
-                                    <div class="border-r last:border-r-0 p-1 cursor-pointer hover:bg-accent/30 transition-colors"
+                                    <div class="border-e last:border-e-0 p-1 cursor-pointer hover:bg-accent/30 transition-colors"
                                          style="min-height: 72px;"
                                          @onclick="@(() => OpenAddModal(capturedDay))">
                                         <div class="mb-0.5 flex justify-center">
@@ -296,10 +296,10 @@
                     <!-- Sticky header -->
                     <div class="sticky top-0 z-20 grid bg-background border-b"
                          style="grid-template-columns: 52px repeat(7, 1fr);">
-                        <div class="border-r py-2"></div>
+                        <div class="border-e py-2"></div>
                         @foreach (var day in WeekViewDays)
                         {
-                            <div class="border-r last:border-r-0 py-2 text-center">
+                            <div class="border-e last:border-e-0 py-2 text-center">
                                 <div class="text-[10px] text-muted-foreground">@day.ToString("ddd").ToUpper()</div>
                                 <div class="mt-0.5 flex justify-center">
                                     <span class="flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold
@@ -315,10 +315,10 @@
                     @if (WeekViewHasAllDay)
                     {
                         <div class="grid border-b" style="grid-template-columns: 52px repeat(7, 1fr);">
-                            <div class="border-r px-1 py-1 text-right text-[10px] text-muted-foreground leading-tight">All<br/>day</div>
+                            <div class="border-e px-1 py-1 text-end text-[10px] text-muted-foreground leading-tight">All<br/>day</div>
                             @foreach (var day in WeekViewDays)
                             {
-                                <div class="border-r last:border-r-0 min-h-[22px] p-0.5">
+                                <div class="border-e last:border-e-0 min-h-[22px] p-0.5">
                                     @foreach (var evt in WeekViewAllDay.Where(e => e.Start.Date <= day.Date && e.End.Date >= day.Date))
                                     {
                                         var capturedEvt = evt;
@@ -336,24 +336,24 @@
                     <!-- Time grid -->
                     <div class="flex" style="height: @(24 * HourPx)px;">
                         <!-- Hour labels -->
-                        <div class="relative w-[52px] flex-shrink-0 border-r" style="height: @(24 * HourPx)px;">
+                        <div class="relative w-[52px] flex-shrink-0 border-e" style="height: @(24 * HourPx)px;">
                             @for (int h = 0; h < 24; h++)
                             {
-                                <div class="absolute right-1.5 text-[10px] text-muted-foreground" style="top: @(h * HourPx - 7)px;">@(h > 0 ? HourLabel(h) : "")</div>
-                                <div class="absolute left-0 right-0 border-t border-border/30" style="top: @(h * HourPx)px;"></div>
+                                <div class="absolute end-1.5 text-[10px] text-muted-foreground" style="top: @(h * HourPx - 7)px;">@(h > 0 ? HourLabel(h) : "")</div>
+                                <div class="absolute start-0 end-0 border-t border-border/30" style="top: @(h * HourPx)px;"></div>
                             }
                         </div>
                         <!-- Day columns -->
                         @foreach (var day in WeekViewDays)
                         {
                             var capturedDay = day;
-                            <div class="relative flex-1 border-r last:border-r-0 cursor-pointer"
+                            <div class="relative flex-1 border-e last:border-e-0 cursor-pointer"
                                  style="height: @(24 * HourPx)px;"
                                  @onclick="@(() => OpenAddModal(capturedDay))">
                                 @for (int h = 0; h < 24; h++)
                                 {
-                                    <div class="pointer-events-none absolute left-0 right-0 border-t border-border/30" style="top: @(h * HourPx)px;"></div>
-                                    <div class="pointer-events-none absolute left-0 right-0 border-t border-border/10" style="top: @(h * HourPx + 30)px;"></div>
+                                    <div class="pointer-events-none absolute start-0 end-0 border-t border-border/30" style="top: @(h * HourPx)px;"></div>
+                                    <div class="pointer-events-none absolute start-0 end-0 border-t border-border/10" style="top: @(h * HourPx + 30)px;"></div>
                                 }
                                 @if (day.Date == DateTime.Today)
                                 {
@@ -364,7 +364,7 @@
                                     var top = EventTopPx(evt);
                                     var ht = EventHeightPx(evt);
                                     var capturedEvt = evt;
-                                    <div class="absolute left-0.5 right-0.5 z-10 overflow-hidden rounded cursor-pointer hover:opacity-90"
+                                    <div class="absolute start-0.5 end-0.5 z-10 overflow-hidden rounded cursor-pointer hover:opacity-90"
                                          style="top: @(top)px; height: @(ht)px; @ColorCard(evt.Color)"
                                          @onclick:stopPropagation="true"
                                          @onclick="@(() => OpenDetailModal(capturedEvt))">
@@ -382,7 +382,7 @@
                                 @if (day.Date == DateTime.Today)
                                 {
                                     var nowPx = DateTime.Now.Hour * HourPx + DateTime.Now.Minute;
-                                    <div class="pointer-events-none absolute left-0 right-0 z-20 flex items-center"
+                                    <div class="pointer-events-none absolute start-0 end-0 z-20 flex items-center"
                                          style="top: @(nowPx)px;">
                                         <div class="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500" style="margin-left: -5px;"></div>
                                         <div class="flex-1 border-t-2 border-red-500"></div>
@@ -400,7 +400,7 @@
                     <!-- Header -->
                     <div class="sticky top-0 z-20 grid bg-background border-b"
                          style="grid-template-columns: 52px 1fr;">
-                        <div class="border-r py-2"></div>
+                        <div class="border-e py-2"></div>
                         <div class="px-4 py-2">
                             <div class="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">@_currentDate.ToString("dddd")</div>
                             <div class="mt-0.5 flex items-center gap-2">
@@ -417,7 +417,7 @@
                     @if (DayViewAllDay.Any())
                     {
                         <div class="grid border-b" style="grid-template-columns: 52px 1fr;">
-                            <div class="border-r px-1 py-1 text-right text-[10px] text-muted-foreground leading-tight">All<br/>day</div>
+                            <div class="border-e px-1 py-1 text-end text-[10px] text-muted-foreground leading-tight">All<br/>day</div>
                             <div class="min-h-[24px] p-1 space-y-0.5">
                                 @foreach (var evt in DayViewAllDay)
                                 {
@@ -435,11 +435,11 @@
                     <!-- Time grid -->
                     <div class="flex" style="height: @(24 * HourPx)px;">
                         <!-- Hour labels -->
-                        <div class="relative w-[52px] flex-shrink-0 border-r" style="height: @(24 * HourPx)px;">
+                        <div class="relative w-[52px] flex-shrink-0 border-e" style="height: @(24 * HourPx)px;">
                             @for (int h = 0; h < 24; h++)
                             {
-                                <div class="absolute right-1.5 text-[10px] text-muted-foreground" style="top: @(h * HourPx - 7)px;">@(h > 0 ? HourLabel(h) : "")</div>
-                                <div class="absolute left-0 right-0 border-t border-border/30" style="top: @(h * HourPx)px;"></div>
+                                <div class="absolute end-1.5 text-[10px] text-muted-foreground" style="top: @(h * HourPx - 7)px;">@(h > 0 ? HourLabel(h) : "")</div>
+                                <div class="absolute start-0 end-0 border-t border-border/30" style="top: @(h * HourPx)px;"></div>
                             }
                         </div>
                         <!-- Event column -->
@@ -448,15 +448,15 @@
                              @onclick="@(() => OpenAddModal(_currentDate))">
                             @for (int h = 0; h < 24; h++)
                             {
-                                <div class="pointer-events-none absolute left-0 right-0 border-t border-border/30" style="top: @(h * HourPx)px;"></div>
-                                <div class="pointer-events-none absolute left-0 right-0 border-t border-border/10" style="top: @(h * HourPx + 30)px;"></div>
+                                <div class="pointer-events-none absolute start-0 end-0 border-t border-border/30" style="top: @(h * HourPx)px;"></div>
+                                <div class="pointer-events-none absolute start-0 end-0 border-t border-border/10" style="top: @(h * HourPx + 30)px;"></div>
                             }
                             @foreach (var evt in DayViewTimed)
                             {
                                 var top = EventTopPx(evt);
                                 var ht = EventHeightPx(evt);
                                 var capturedEvt = evt;
-                                <div class="absolute left-2 right-2 z-10 overflow-hidden rounded cursor-pointer hover:opacity-90"
+                                <div class="absolute start-2 end-2 z-10 overflow-hidden rounded cursor-pointer hover:opacity-90"
                                      style="top: @(top)px; height: @(ht)px; @ColorCard(evt.Color)"
                                      @onclick:stopPropagation="true"
                                      @onclick="@(() => OpenDetailModal(capturedEvt))">
@@ -475,7 +475,7 @@
                             @if (_currentDate.Date == DateTime.Today)
                             {
                                 var nowPx = DateTime.Now.Hour * HourPx + DateTime.Now.Minute;
-                                <div class="pointer-events-none absolute left-0 right-0 z-20 flex items-center"
+                                <div class="pointer-events-none absolute start-0 end-0 z-20 flex items-center"
                                      style="top: @(nowPx)px;">
                                     <div class="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500" style="margin-left: -5px;"></div>
                                     <div class="flex-1 border-t-2 border-red-500"></div>
@@ -497,13 +497,13 @@
                 <div class="flex flex-col h-full">
                     <!-- Sticky header row: month + day numbers -->
                     <div class="sticky top-0 z-20 flex border-b bg-background flex-shrink-0" style="min-width: calc(80px + 31 * @(DayPx)px);">
-                        <div class="w-20 flex-shrink-0 border-r py-2 px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Month</div>
+                        <div class="w-20 flex-shrink-0 border-e py-2 px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Month</div>
                         <div class="flex-1 overflow-hidden">
                             <!-- Week day legend (repeating Mo–Su headers scaled to days) -->
                             <div class="flex">
                                 @for (int q = 1; q <= 31; q++)
                                 {
-                                    <div class="flex-shrink-0 border-r text-center text-[10px] py-1.5 text-muted-foreground font-medium" style="width: @(DayPx)px;">@q</div>
+                                    <div class="flex-shrink-0 border-e text-center text-[10px] py-1.5 text-muted-foreground font-medium" style="width: @(DayPx)px;">@q</div>
                                 }
                             </div>
                         </div>
@@ -518,7 +518,7 @@
                             var isNow     = month.Month == DateTime.Today.Month && month.Year == DateTime.Today.Year;
                             <div class="flex border-b hover:bg-accent/10 transition-colors" style="min-height: @(RowH)px;">
                                 <!-- Month label -->
-                                <div class="w-20 flex-shrink-0 flex items-center border-r px-2">
+                                <div class="w-20 flex-shrink-0 flex items-center border-e px-2">
                                     <span class="text-xs font-semibold @(isNow ? "text-primary" : "text-muted-foreground")">
                                         @month.ToString("MMM")
                                     </span>
@@ -532,7 +532,7 @@
                                         var date       = isValidDay ? month.AddDays(d - 1) : (DateTime?)null;
                                         var isToday    = date?.Date == DateTime.Today;
                                         var isWeekend  = date.HasValue && (date.Value.DayOfWeek == DayOfWeek.Saturday || date.Value.DayOfWeek == DayOfWeek.Sunday);
-                                        <div class="absolute top-0 bottom-0 border-r @(!isValidDay ? "bg-muted/30" : isToday ? "bg-primary/8" : isWeekend ? "bg-muted/20" : "")"
+                                        <div class="absolute top-0 bottom-0 border-e @(!isValidDay ? "bg-muted/30" : isToday ? "bg-primary/8" : isWeekend ? "bg-muted/20" : "")"
                                              style="left: @((d - 1) * DayPx)px; width: @(DayPx)px;">
                                         </div>
                                     }
@@ -675,7 +675,7 @@
                                         <span class="text-[10px] text-muted-foreground">@group.Date.ToString("MMM yyyy")</span>
                                     </div>
                                     <!-- Events column -->
-                                    <div class="flex-1 space-y-2 py-3 pr-4">
+                                    <div class="flex-1 space-y-2 py-3 pe-4">
                                         @foreach (var evt in group.Events)
                                         {
                                             var capturedEvt = evt;
@@ -705,7 +705,7 @@
                                                     @if (!string.IsNullOrEmpty(evt.Location))
                                                     {
                                                         <div class="mt-0.5 text-xs text-muted-foreground truncate">
-                                                            <span class="mr-1">📍</span>@evt.Location
+                                                            <span class="me-1">📍</span>@evt.Location
                                                         </div>
                                                     }
                                                 </div>
@@ -866,7 +866,7 @@
                 @if (_isEditing)
                 {
                     <button type="button"
-                            class="mr-auto rounded-md px-3 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+                            class="me-auto rounded-md px-3 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
                             @onclick="DeleteEvent">Delete</button>
                 }
                 <button type="button"
@@ -991,7 +991,7 @@
                 {
                     var capturedEvt = evt;
                     <button type="button"
-                            class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left hover:bg-accent transition-colors"
+                            class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-start hover:bg-accent transition-colors"
                             @onclick="@(() => { _showMoreModal = false; OpenDetailModal(capturedEvt); })">
                         <span class="h-2 w-2 flex-shrink-0 rounded-full" style="@ColorBg(evt.Color)"></span>
                         <div class="flex-1 min-w-0">
@@ -1009,6 +1009,10 @@
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     // ── Parameters ───────────────────────────────────────────────────────────
     [Parameter] public List<CalendarEvent> Events { get; set; } = [];
     [Parameter] public List<CalendarPerson> People { get; set; } = [];
