@@ -127,6 +127,26 @@
 }
 
 /* ------------------------------------------------------------------ */
+/*  More contrast when the system asks for it (prefers-contrast: more)  */
+/*  Secondary text, borders and field outlines get darker in light      */
+/*  mode and lighter in dark mode, and focus outlines get thicker.      */
+/* ------------------------------------------------------------------ */
+@media (prefers-contrast: more) {
+  :root {
+    --color-muted-foreground: hsl(215 25% 30%);
+    --color-border:           hsl(220 13% 45%);
+    --color-input:            hsl(220 13% 35%);
+  }
+  .dark,
+  :root:has(#msb-theme-root.dark) {
+    --color-muted-foreground: hsl(215 20% 82%);
+    --color-border:           hsl(220 13% 62%);
+    --color-input:            hsl(220 13% 72%);
+  }
+  :focus-visible { outline-width: 3px; }
+}
+
+/* ------------------------------------------------------------------ */
 /*  RangeSlider — hide native track, style thumbs only                  */
 /* ------------------------------------------------------------------ */
 .range-slider-thumb {
@@ -168,11 +188,22 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    /* Devanagari faces come after the Latin ones, so Marathi and Hindi letters fall back to them. */
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-      "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Devanagari (Marathi, Hindi, Nepali, Sanskrit, Konkani, Maithili) puts vowel signs above and
+     below the letters, so lines need more room or they collide. It reads left to right, so it
+     needs no mirroring. A leading-* utility on an element still wins. */
+  :where(:lang(mr), :lang(hi), :lang(ne), :lang(sa), :lang(kok), :lang(mai)) {
+    line-height: 1.6;
+  }
+  :where(:lang(mr), :lang(hi), :lang(ne), :lang(sa), :lang(kok), :lang(mai)) * {
+    --tw-leading: 1.6;
   }
 
   /* Keyboard focus fallback (WCAG 2.4.7). Components that draw their own

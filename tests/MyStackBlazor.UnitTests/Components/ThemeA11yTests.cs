@@ -47,6 +47,25 @@ public class ThemeA11yTests : TestContext
     }
 
     [Fact]
+    public void Css_Raises_Contrast_When_The_System_Asks_For_More()
+    {
+        var css = InputCss();
+        var block = css[css.IndexOf("@media (prefers-contrast: more)", StringComparison.Ordinal)..];
+        block.Should().Contain("--color-muted-foreground: hsl(215 25% 30%)", "7.9:1 on muted surfaces (WCAG 1.4.6)");
+        block.Should().Contain("--color-input:            hsl(220 13% 35%)");
+        block.Should().Contain(":focus-visible { outline-width: 3px; }");
+    }
+
+    [Fact]
+    public void Css_Gives_Devanagari_Room_And_A_Font()
+    {
+        var css = InputCss();
+        css.Should().Contain(":where(:lang(mr), :lang(hi), :lang(ne), :lang(sa), :lang(kok), :lang(mai))");
+        css.Should().Contain("--tw-leading: 1.6;");
+        css.Should().Contain("\"Noto Sans Devanagari\"");
+    }
+
+    [Fact]
     public void Carousel_Dots_Have_Full_Size_Targets_And_Mark_The_Current_Slide()
     {
         var cut = RenderComponent<StackCarousel>(p => p.AddChildContent(b =>
