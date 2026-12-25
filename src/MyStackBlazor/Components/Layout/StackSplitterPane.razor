@@ -1,7 +1,8 @@
 @namespace MyStackBlazor.Components.Layout
 @inject IJSRuntime JS
 
-<div class="flex-shrink-0 overflow-auto @Class"
+<div id="@_paneId"
+     class="flex-shrink-0 overflow-auto @Class"
      style="@SizeStyle"
      @attributes="AdditionalAttributes">
     @ChildContent
@@ -9,8 +10,15 @@
 
 @if (!IsLast)
 {
-    <div class="@DividerClass group relative flex-shrink-0 select-none"
-         @onmousedown="StartDrag">
+    @* A focusable window splitter (WAI-ARIA): drag it, or use the arrow keys, Home and End.
+       The script owns the pane size after the first render, so re-renders keep what the user set. *@
+    <div @ref="_divider"
+         class="@DividerClass group relative flex-shrink-0 select-none touch-none outline-hidden focus-visible:bg-primary/40"
+         role="separator"
+         tabindex="0"
+         aria-label="@AriaLabel"
+         aria-orientation="@(_horizontal ? "vertical" : "horizontal")"
+         aria-controls="@_paneId">
         <div class="@HandleClass group-hover:bg-primary/30 transition-colors"></div>
     </div>
 }
@@ -25,8 +33,17 @@
     /// <summary>Set true on the last pane to let it fill remaining space.</summary>
     [Parameter] public bool IsLast { get; set; }
 
+    /// <summary>Accessible name of the divider after this pane, e.g. "Resize file list".</summary>
+    [Parameter] public string AriaLabel { get; set; } = "Resize panes";
+
+    /// <summary>Percent of the splitter that one arrow key press moves the divider.</summary>
+    [Parameter] public double Step { get; set; } = 5;
+
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private readonly string _paneId = $"msb-split-{Guid.NewGuid():N}";
+    private ElementReference _divider;
 
     private bool _horizontal => Parent?.IsHorizontal ?? true;
 
@@ -34,17 +51,21 @@
         ? "flex:1 1 0%; min-width:0; min-height:0;"
         : _horizontal ? $"width:{Size}; min-width:40px;" : $"height:{Size}; min-height:40px;";
 
+    // The before: layer widens the hit area to about 22px without changing the 6px line.
     private string DividerClass => _horizontal
-        ? "w-1.5 cursor-col-resize hover:w-2 bg-border"
-        : "h-1.5 cursor-row-resize hover:h-2 bg-border";
+        ? "w-1.5 cursor-col-resize bg-border before:absolute before:inset-y-0 before:-inset-x-2 before:content-['']"
+        : "h-1.5 cursor-row-resize bg-border before:absolute before:inset-x-0 before:-inset-y-2 before:content-['']";
 
     private string HandleClass => _horizontal
         ? "absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-border"
         : "absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-border";
 
-    private void StartDrag(MouseEventArgs e)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Drag-to-resize is handled at the browser level via JS for smooth UX.
-        // The divider still provides a visual handle; users can resize with JS hook.
+        if (!firstRender || IsLast) return;
+        try { await JS.InvokeVoidAsync("MyStackBlazor.splitterInit", _divider, _horizontal, Step); }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { /* Prerendering. */ }
+        catch (JSException) { /* Script not loaded. */ }
     }
 }

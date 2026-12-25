@@ -276,7 +276,7 @@
 
 <!-- Splitter -->
 <CodeSample Title="Splitter"
-             Description="Divides content into resizable panes. Horizontal=true for side-by-side."
+             Description="Divides content into resizable panes. Drag a divider, or focus it and use the arrow keys, Home and End. Mark the final pane IsLast so it fills the rest."
              Code="@_splitterCode">
     <div class="w-full space-y-4">
         <div>
@@ -285,7 +285,7 @@
                 <StackSplitterPane>
                     <div class="h-full p-4 text-sm text-muted-foreground">Left panel content</div>
                 </StackSplitterPane>
-                <StackSplitterPane>
+                <StackSplitterPane IsLast>
                     <div class="h-full p-4 text-sm text-muted-foreground">Right panel content</div>
                 </StackSplitterPane>
             </StackSplitter>
@@ -296,7 +296,7 @@
                 <StackSplitterPane>
                     <div class="h-full p-4 text-sm text-muted-foreground">Top panel</div>
                 </StackSplitterPane>
-                <StackSplitterPane>
+                <StackSplitterPane IsLast>
                     <div class="h-full p-4 text-sm text-muted-foreground">Bottom panel</div>
                 </StackSplitterPane>
             </StackSplitter>
@@ -549,7 +549,7 @@
     private const string _splitterCode = """
         <StackSplitter Horizontal Height="180px">
             <StackSplitterPane><div class="p-4">Left</div></StackSplitterPane>
-            <StackSplitterPane><div class="p-4">Right</div></StackSplitterPane>
+            <StackSplitterPane IsLast><div class="p-4">Right</div></StackSplitterPane>
         </StackSplitter>
         """;
 

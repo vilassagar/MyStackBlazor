@@ -2,10 +2,14 @@
 
 @if (Item?.IsOpen ?? false)
 {
-    <div class="absolute top-full left-0 z-50 mt-1.5 min-w-[200px] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-lg animate-fade-in @Class"
-         @attributes="AdditionalAttributes">
-        @ChildContent
-    </div>
+    <CascadingValue Value="this" IsFixed="true">
+        <div id="@Item!.ContentId"
+             data-msb-nav-panel
+             class="absolute top-full left-0 z-50 mt-1.5 min-w-[200px] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-lg animate-fade-in @Class"
+             @attributes="AdditionalAttributes">
+            @ChildContent
+        </div>
+    </CascadingValue>
     <div class="fixed inset-0 z-40" aria-hidden="true" @onclick="() => Item?.Close()"></div>
 }
 

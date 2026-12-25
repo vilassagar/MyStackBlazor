@@ -4,8 +4,12 @@
 
 <!-- Place this once in App.razor / MainLayout.razor -->
 @* Both live regions stay in the DOM so screen readers register them before a toast arrives.
-   Only destructive toasts interrupt (role=alert); the rest are announced politely (role=status). *@
-<section aria-label="Notifications" class="fixed bottom-0 right-0 z-[100] flex flex-col-reverse gap-2 p-4 max-w-[420px] w-full pointer-events-none">
+   Only destructive toasts interrupt (role=alert); the rest are announced politely (role=status).
+   Auto-dismiss pauses while the pointer is on a toast or focus is inside the region (WCAG 2.2.1). *@
+<section aria-label="@AriaLabel"
+         class="fixed bottom-0 right-0 z-[100] flex flex-col-reverse gap-2 p-4 max-w-[420px] w-full pointer-events-none"
+         @onfocusin="() => SetFocused(true)"
+         @onfocusout="() => SetFocused(false)">
     <div role="status" aria-live="polite" class="flex flex-col-reverse gap-2">
         @foreach (var toast in ToastSvc.Toasts.Where(t => t.Variant != "destructive"))
         {
@@ -21,7 +25,19 @@
 </section>
 
 @code {
-    private RenderFragment RenderToast(ToastMessage toast) => @<div @key="toast.Id" class="@ToastClass(toast) pointer-events-auto">
+    /// <summary>Accessible name of the notifications region.</summary>
+    [Parameter] public string AriaLabel { get; set; } = "Notifications";
+
+    /// <summary>Pause auto-dismiss while a toast is hovered or focused. On by default.</summary>
+    [Parameter] public bool PauseOnHover { get; set; } = true;
+
+    private bool _hovered;
+    private bool _focused;
+
+    private RenderFragment RenderToast(ToastMessage toast) => @<div @key="toast.Id" class="@ToastClass(toast) pointer-events-auto"
+         data-msb-toast
+         @onmouseenter="() => SetHovered(true)"
+         @onmouseleave="() => SetHovered(false)">
         <div class="flex items-start gap-3">
             @if (toast.Variant == "success")
             {
@@ -54,7 +70,37 @@
     </div>;
 
     protected override void OnInitialized() =>
-        ToastSvc.OnChanged += StateHasChanged;
+        ToastSvc.OnChanged += OnToastsChanged;
+
+    // Timers fire off the renderer's thread, so hop back onto it before re-rendering.
+    private void OnToastsChanged() => _ = InvokeAsync(() =>
+    {
+        // A removed toast never reports mouseleave or focusout, so clear the pause once none are left.
+        if (ToastSvc.Toasts.Count == 0 && (_hovered || _focused))
+        {
+            _hovered = _focused = false;
+            ToastSvc.Resume();
+        }
+        StateHasChanged();
+    });
+
+    private void SetHovered(bool on)
+    {
+        _hovered = on;
+        UpdatePause();
+    }
+
+    private void SetFocused(bool on)
+    {
+        _focused = on;
+        UpdatePause();
+    }
+
+    private void UpdatePause()
+    {
+        if (PauseOnHover && (_hovered || _focused)) ToastSvc.Pause();
+        else ToastSvc.Resume();
+    }
 
     private static string ToastClass(ToastMessage toast) => toast.Variant switch
     {
@@ -62,6 +108,9 @@
         _             => "group rounded-md border bg-background text-foreground p-4 shadow-lg transition-all animate-fade-in",
     };
 
-    public void Dispose() =>
-        ToastSvc.OnChanged -= StateHasChanged;
+    public void Dispose()
+    {
+        ToastSvc.OnChanged -= OnToastsChanged;
+        if (_hovered || _focused) ToastSvc.Resume();
+    }
 }
