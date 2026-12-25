@@ -21,6 +21,8 @@
 
     internal List<StackResizablePanel> Panels { get; } = new();
     internal List<double> PanelSizes { get; } = new();
+    private readonly List<StackResizableHandle> _handles = new();
+    private readonly string _id = $"msb-resizable-{Guid.NewGuid():N}";
 
     private ElementReference _containerRef;
     private double _containerPx = 800;
@@ -45,6 +47,44 @@
     }
 
     internal int GetNextHandleIndex() => Panels.Count - 1;
+
+    internal void RegisterHandle(StackResizableHandle handle)
+    {
+        if (!_handles.Contains(handle)) _handles.Add(handle);
+    }
+
+    internal void UnregisterHandle(StackResizableHandle handle) => _handles.Remove(handle);
+
+    internal string PanelId(int index) => $"{_id}-panel-{index}";
+
+    // Size, in percent, of the panel before a handle; the handle reports it as its value.
+    internal double SizeBefore(int handleIndex) =>
+        handleIndex >= 0 && handleIndex < PanelSizes.Count ? PanelSizes[handleIndex] : 0;
+
+    internal double MinBefore(int handleIndex) =>
+        handleIndex >= 0 && handleIndex < Panels.Count ? Panels[handleIndex].MinSize : 0;
+
+    internal double MaxBefore(int handleIndex) =>
+        handleIndex >= 0 && handleIndex < Panels.Count ? Panels[handleIndex].MaxSize : 100;
+
+    // Moves a handle by a percentage of the group, keeping both neighbours inside their limits.
+    internal void ResizeBy(int handleIndex, double percentDelta)
+    {
+        var leftIdx  = handleIndex;
+        var rightIdx = handleIndex + 1;
+        if (leftIdx < 0 || rightIdx >= PanelSizes.Count || percentDelta == 0) return;
+
+        var newLeft  = Math.Clamp(PanelSizes[leftIdx]  + percentDelta, Panels[leftIdx].MinSize,  Panels[leftIdx].MaxSize);
+        var actual   = newLeft - PanelSizes[leftIdx];
+        var newRight = Math.Clamp(PanelSizes[rightIdx] - actual,        Panels[rightIdx].MinSize, Panels[rightIdx].MaxSize);
+        var applied  = PanelSizes[rightIdx] - newRight;   // what the right panel could give up
+
+        PanelSizes[leftIdx]  += applied;
+        PanelSizes[rightIdx]  = newRight;
+
+        foreach (var p in Panels) p.Refresh();
+        foreach (var h in _handles) h.Refresh();
+    }
 
     internal async Task StartDrag(int handleIndex)
     {
@@ -74,15 +114,7 @@
         var rightIdx = _draggingHandle + 1;
         if (leftIdx >= PanelSizes.Count || rightIdx >= PanelSizes.Count) return;
 
-        var percentDelta = delta * 100.0 / _containerPx;
-        var newLeft  = Math.Clamp(PanelSizes[leftIdx]  + percentDelta, Panels[leftIdx].MinSize,  Panels[leftIdx].MaxSize);
-        var actual   = newLeft - PanelSizes[leftIdx];
-        var newRight = Math.Clamp(PanelSizes[rightIdx] - actual,        Panels[rightIdx].MinSize, Panels[rightIdx].MaxSize);
-
-        PanelSizes[leftIdx]  = newLeft;
-        PanelSizes[rightIdx] = newRight;
-
-        foreach (var p in Panels) p.Refresh();
+        ResizeBy(_draggingHandle, delta * 100.0 / _containerPx);
     }
 
     private void StopDrag(MouseEventArgs e) => _draggingHandle = -1;

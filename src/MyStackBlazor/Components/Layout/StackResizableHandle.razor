@@ -1,8 +1,20 @@
 @namespace MyStackBlazor.Components.Layout
+@inject IJSRuntime JS
+@implements IDisposable
 
-<div class="@HandleClass"
+@* A focusable window splitter (WAI-ARIA): arrow keys resize by Step percent, Home and End jump to
+   the panel's limits, so resizing never needs dragging (WCAG 2.5.7, 2.1.1). *@
+<div @ref="_element"
+     class="@HandleClass"
      role="separator"
+     tabindex="0"
+     aria-label="@AriaLabel"
      aria-orientation="@(Group?.IsHorizontal == true ? "vertical" : "horizontal")"
+     aria-controls="@(Group?.PanelId(_handleIndex))"
+     aria-valuenow="@Format(Group?.SizeBefore(_handleIndex) ?? 0)"
+     aria-valuemin="@Format(Group?.MinBefore(_handleIndex) ?? 0)"
+     aria-valuemax="@Format(Group?.MaxBefore(_handleIndex) ?? 100)"
+     @onkeydown="OnKeyDown"
      @onmousedown="OnMouseDown"
      @onmousedown:preventDefault="true">
     @if (WithHandle)
@@ -27,13 +39,55 @@
     [CascadingParameter] public StackResizablePanelGroup? Group { get; set; }
     [Parameter] public bool WithHandle { get; set; } = true;
     [Parameter] public string? Class { get; set; }
+    /// <summary>Accessible name, e.g. "Resize sidebar".</summary>
+    [Parameter] public string AriaLabel { get; set; } = "Resize panels";
+    /// <summary>Percent of the group that one arrow key press moves the handle.</summary>
+    [Parameter] public double Step { get; set; } = 5;
 
+    private static readonly string[] NavKeys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
+    private ElementReference _element;
     private int _handleIndex = -1;
 
     protected override void OnInitialized()
     {
         _handleIndex = Group?.GetNextHandleIndex() ?? 0;
+        Group?.RegisterHandle(this);
     }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Arrow keys, Home and End must not scroll the page while the handle has focus.
+        if (firstRender)
+        {
+            try { await JS.InvokeVoidAsync("MyStackBlazor.dropDownPreventKeys", _element, NavKeys); }
+            catch { /* JS not loaded or prerendering. */ }
+        }
+    }
+
+    internal void Refresh() => StateHasChanged();
+
+    private static string Format(double value) =>
+        Math.Round(value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (Group is null) return;
+        var horizontal = Group.IsHorizontal;
+        var current = Group.SizeBefore(_handleIndex);
+        var delta = e.Key switch
+        {
+            "ArrowLeft" when horizontal => -Step,
+            "ArrowRight" when horizontal => Step,
+            "ArrowUp" when !horizontal => -Step,
+            "ArrowDown" when !horizontal => Step,
+            "Home" => Group.MinBefore(_handleIndex) - current,
+            "End" => Group.MaxBefore(_handleIndex) - current,
+            _ => 0
+        };
+        if (delta != 0) Group.ResizeBy(_handleIndex, delta);
+    }
+
+    public void Dispose() => Group?.UnregisterHandle(this);
 
     private string HandleClass
     {
@@ -42,7 +96,7 @@
             var orientation = Group?.IsHorizontal == true
                 ? "w-1.5 cursor-col-resize flex-col"
                 : "h-1.5 cursor-row-resize flex-row";
-            return $"relative flex shrink-0 items-center justify-center bg-border hover:bg-primary/30 transition-colors {orientation} {Class}".Trim();
+            return $"relative flex shrink-0 items-center justify-center bg-border hover:bg-primary/30 focus-visible:bg-primary/40 transition-colors {orientation} {Class}".Trim();
         }
     }
 
