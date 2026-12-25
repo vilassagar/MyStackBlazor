@@ -745,6 +745,33 @@ window.MyStackBlazor = {
         if (focus) t.focus();
     },
 
+    // Menus: move focus between enabled [role=menuitem] elements inside a container.
+    menuFocus(container, key) {
+        if (!container) return false;
+        const items = [...container.querySelectorAll('[role=menuitem]')]
+            .filter(el => el.getAttribute('aria-disabled') !== 'true' && !el.disabled);
+        if (!items.length) return false;
+        const i = items.indexOf(document.activeElement);
+        let next;
+        switch (key) {
+            case 'ArrowDown': next = (i + 1) % items.length; break;
+            case 'ArrowUp': next = i <= 0 ? items.length - 1 : i - 1; break;
+            case 'Home': case 'first': next = 0; break;
+            case 'End': case 'last': next = items.length - 1; break;
+            default: return false;
+        }
+        items[next].focus();
+        return true;
+    },
+
+    // Remember the focused element under a key, and put focus back there later.
+    focusSave(key) { (this._savedFocus ??= {})[key] = document.activeElement; },
+    focusRestore(key) {
+        const el = this._savedFocus?.[key];
+        if (this._savedFocus) delete this._savedFocus[key];
+        if (el?.isConnected) el.focus();
+    },
+
     // Caret helpers for the masked text box.
     getCaret(el) { return el ? el.selectionStart ?? 0 : 0; },
     setCaret(el, pos) { if (el && document.activeElement === el) el.setSelectionRange(pos, pos); },
