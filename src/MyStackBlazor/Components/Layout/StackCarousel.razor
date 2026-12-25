@@ -3,7 +3,11 @@
 <div class="relative overflow-hidden @Class" @attributes="AdditionalAttributes">
     <div class="flex transition-transform duration-300 ease-in-out"
          style="transform:translateX(-@(_current * 100)%)">
-        @ChildContent
+        @* Slides find their carousel through this cascade and register, which is how the
+           arrows and dots know how many slides there are. *@
+        <CascadingValue Value="this" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
     </div>
 
     @if (ShowArrows && _count > 1)
