@@ -89,8 +89,12 @@
     internal async Task StartDrag(int handleIndex)
     {
         await RefreshContainerSize();
+        // In a right-to-left row the panel before the handle is on the right, so dragging left grows it.
+        _rtl ??= IsHorizontal && await RtlKeys.DetectAsync(JS, _containerRef);
         _draggingHandle = handleIndex;
     }
+
+    private bool? _rtl;
 
     private async Task RefreshContainerSize()
     {
@@ -107,7 +111,7 @@
     private void OnMouseMove(MouseEventArgs e)
     {
         if (_draggingHandle < 0 || Panels.Count < 2) return;
-        var delta = IsHorizontal ? e.MovementX : e.MovementY;
+        var delta = IsHorizontal ? e.MovementX * (_rtl == true ? -1 : 1) : e.MovementY;
         if (delta == 0) return;
 
         var leftIdx  = _draggingHandle;

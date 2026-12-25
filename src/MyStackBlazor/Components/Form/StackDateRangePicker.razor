@@ -78,7 +78,7 @@
             <div @ref="_gridRef"
                  tabindex="0"
                  role="application"
-                 aria-label="Calendar. Use the arrow keys to move and Enter to select."
+                 aria-label="@Labels.CalendarKeyboardHelp"
                  class="flex flex-wrap justify-center gap-6 p-3 outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                  @onkeydown="OnGridKeyDown"
                  @onfocus="() => _gridFocused = true"
@@ -185,6 +185,8 @@
     private readonly string _uid = $"drp-{Guid.NewGuid():N}"[..12];
     private readonly ElementReference[] _inputRefs = new ElementReference[2];
     private ElementReference _gridRef;
+    // Cached on the first Left or Right press; see RtlKeys.
+    private bool? _rtl;
 
     private DateTime? _start, _end;
     private DateTime? _lastStartParam, _lastEndParam;
@@ -614,6 +616,7 @@
     // ── Keyboard in the calendar ─────────────────────────────────────────────
     private async Task OnGridKeyDown(KeyboardEventArgs e)
     {
+        if (RtlKeys.IsHorizontalArrow(e.Key) && (_rtl ??= await RtlKeys.DetectAsync(JS, _gridRef))) e = RtlKeys.Mirror(e);
         var d = _focusedDate;
         DateTime? next = (e.Key, _view) switch
         {

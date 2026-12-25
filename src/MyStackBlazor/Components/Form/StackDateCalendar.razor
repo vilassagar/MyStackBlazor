@@ -125,6 +125,8 @@
     private static readonly string[] GridNavKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown", " ", "Enter"];
 
     private ElementReference _gridRef;
+    // Cached on the first Left or Right press; see RtlKeys.
+    private bool? _rtl;
     private CalendarView _view = CalendarView.Month;
     private DateTime _viewDate = CalendarMath.PeriodStart(DateTime.Today, CalendarView.Month);
     private DateTime _focused = DateTime.Today;
@@ -362,6 +364,7 @@
     // ── Keyboard ─────────────────────────────────────────────────────────────
     private async Task OnKeyDownAsync(KeyboardEventArgs e)
     {
+        if (RtlKeys.IsHorizontalArrow(e.Key) && (_rtl ??= await RtlKeys.DetectAsync(JS, _gridRef))) e = RtlKeys.Mirror(e);
         if (!Enabled) return;
         var d = _focused;
         DateTime? next = (e.Key, _view) switch

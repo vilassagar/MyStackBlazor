@@ -31,7 +31,7 @@
 
     @if (_files.Count > 0)
     {
-        <ul class="space-y-2" aria-label="Selected files">
+        <ul class="space-y-2" aria-label="@Labels.SelectedFiles">
             @foreach (var file in _files)
             {
                 var f = file;
@@ -71,6 +71,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     /// <summary>Allowed extensions, e.g. ".pdf" or "pdf". Other files are listed as invalid.</summary>
     [Parameter] public List<string>? AllowedExtensions { get; set; }
     /// <summary>The input's accept attribute (defaults to AllowedExtensions).</summary>

@@ -135,6 +135,8 @@
     private readonly List<StackTabStripTab> _tabs = [];
     private readonly Dictionary<StackTabStripTab, ElementReference> _headerRefs = new();
     private ElementReference _listRef;
+    // Cached on the first Left or Right press; see RtlKeys.
+    private bool? _rtl;
 
     private string? _activeId;
     private int? _activeIndex;
@@ -286,6 +288,7 @@
     // ── Keyboard ─────────────────────────────────────────────────────────────
     private async Task OnListKeyDown(KeyboardEventArgs e)
     {
+        if (RtlKeys.IsHorizontalArrow(e.Key) && (_rtl ??= await RtlKeys.DetectAsync(JS, _listRef))) e = RtlKeys.Mirror(e);
         var usable = _tabs.Where(t => t.IsSelectable).ToList();
         if (usable.Count == 0) return;
 

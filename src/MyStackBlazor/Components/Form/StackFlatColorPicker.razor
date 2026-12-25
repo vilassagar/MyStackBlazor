@@ -12,7 +12,7 @@
     <div class="flex items-center gap-2">
         @if (Views.Count > 1)
         {
-            <div role="tablist" aria-label="Color picker view" class="inline-flex rounded-md border p-0.5">
+            <div role="tablist" aria-label="@Labels.ColorPickerView" class="inline-flex rounded-md border p-0.5">
                 @foreach (var view in Views)
                 {
                     var v = view;
@@ -25,7 +25,7 @@
         <div class="flex-1"></div>
         @if (ShowClearButton)
         {
-            <button type="button" aria-label="Clear color" title="Clear"
+            <button type="button" aria-label="@Labels.ClearColor" title="Clear"
                     class="flex h-7 w-7 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-foreground"
                     @onclick="ClearAsync">
                 <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9" /><line x1="5.6" y1="5.6" x2="18.4" y2="18.4" /></svg>
@@ -61,6 +61,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     /// <summary>Views offered (default Gradient and Palette).</summary>

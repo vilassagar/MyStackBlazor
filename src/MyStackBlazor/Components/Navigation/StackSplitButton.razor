@@ -9,7 +9,7 @@
     </button>
 
     <button type="button"
-            aria-label="Open options"
+            aria-label="@Labels.OpenOptions"
             aria-expanded="@_open.ToString().ToLower()"
             aria-haspopup="true"
             class="-ms-px rounded-e-md border-s border-primary-foreground/30 bg-primary px-2 py-2 text-primary-foreground hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
@@ -29,6 +29,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public string? Text { get; set; }
     [Parameter] public RenderFragment? Icon { get; set; }
     [Parameter] public RenderFragment? MenuContent { get; set; }

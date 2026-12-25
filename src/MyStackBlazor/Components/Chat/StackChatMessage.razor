@@ -64,7 +64,7 @@ else
                 {
                     <button type="button"
                             class="flex items-center gap-1 rounded px-1 py-0.5 text-xs text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
-                            aria-label="Copy message"
+                            aria-label="@Labels.CopyMessage"
                             @onclick="CopyContent">
                         @if (_copied)
                         {
@@ -84,6 +84,10 @@ else
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public ChatRole Role { get; set; } = ChatRole.Assistant;
     [Parameter] public string? Content { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }

@@ -33,7 +33,7 @@
                     <span class="truncate">@_selected.Count @(_selected.Count == 1 ? "item" : "items") selected</span>
                     @if (CanEdit)
                     {
-                        <button type="button" class="@TagRemoveCls" aria-label="Clear selection" tabindex="-1"
+                        <button type="button" class="@TagRemoveCls" aria-label="@Labels.ClearSelection" tabindex="-1"
                                 @onclick="ClearAsync" @onclick:stopPropagation="true" @onmousedown:preventDefault="true">✕</button>
                     }
                 </span>
@@ -91,7 +91,7 @@
         <div class="ms-1 flex shrink-0 items-center gap-1 self-center">
             @if (ShowClearButton && CanEdit && _selected.Count > 0)
             {
-                <button type="button" tabindex="-1" aria-label="Clear all"
+                <button type="button" tabindex="-1" aria-label="@Labels.ClearAll"
                         class="flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                         @onclick="ClearAsync" @onclick:stopPropagation="true" @onmousedown:preventDefault="true">
                     <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>

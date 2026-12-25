@@ -1,4 +1,5 @@
 @namespace MyStackBlazor.Components.Overlays
+@inject IJSRuntime JS
 
 @if (IsOpen && Images.Count > 0)
 {
@@ -137,6 +138,8 @@
 
     private double _zoom = 1.0;
     private ElementReference _containerRef;
+    // Cached on the first Left or Right press; see RtlKeys.
+    private bool? _rtl;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -183,6 +186,7 @@
 
     private async Task OnKeyDown(KeyboardEventArgs e)
     {
+        if (RtlKeys.IsHorizontalArrow(e.Key) && (_rtl ??= await RtlKeys.DetectAsync(JS, _containerRef))) e = RtlKeys.Mirror(e);
         switch (e.Key)
         {
             case "Escape":      await CloseViewer(); break;

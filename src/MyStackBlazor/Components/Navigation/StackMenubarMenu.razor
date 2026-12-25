@@ -41,6 +41,8 @@
     private string _menuId => $"msb-menubar-{_id}";
     private ElementReference _button;
     private ElementReference _menu;
+    // Cached on the first Left or Right press; see RtlKeys.
+    private bool? _rtl;
     private bool _focusFirst;
     private bool _focusLast;
     private bool _keysBound;
@@ -75,6 +77,7 @@
 
     private async Task OnButtonKeyDown(KeyboardEventArgs e)
     {
+        if (RtlKeys.IsHorizontalArrow(e.Key) && (_rtl ??= await RtlKeys.DetectAsync(JS, _button))) e = RtlKeys.Mirror(e);
         switch (e.Key)
         {
             case "ArrowRight" or "ArrowLeft" or "Home" or "End":
@@ -94,6 +97,7 @@
 
     private async Task OnMenuKeyDown(KeyboardEventArgs e)
     {
+        if (RtlKeys.IsHorizontalArrow(e.Key) && (_rtl ??= await RtlKeys.DetectAsync(JS, _button))) e = RtlKeys.Mirror(e);
         switch (e.Key)
         {
             case "ArrowDown" or "ArrowUp" or "Home" or "End":

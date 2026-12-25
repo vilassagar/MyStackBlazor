@@ -13,7 +13,7 @@ namespace MyStackBlazor;
 /// or from .resx files with <c>AddMyStackBlazorLocalization()</c> in MyStackBlazor.Localization.
 /// A component's own label parameter, such as <c>AriaLabel</c>, still wins.
 /// </remarks>
-public sealed record MsText
+public sealed partial record MsText
 {
     /// <summary>The English text every component uses when no <see cref="MsText"/> is provided.</summary>
     public static MsText Default { get; } = new();

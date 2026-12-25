@@ -29,7 +29,7 @@
                 <div class="border-b px-3 py-2">
                     <input type="text"
                            placeholder="Search…"
-                           aria-label="Search tree"
+                           aria-label="@Labels.SearchTree"
                            class="w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
                            value="@_search"
                            @oninput="OnSearch"
@@ -85,6 +85,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter, EditorRequired] public IEnumerable<TItem>         Items       { get; set; } = [];
     [Parameter] public Func<TItem, IEnumerable<TItem>?>?          GetChildren { get; set; }
     [Parameter] public Func<TItem, string>?                        GetLabel    { get; set; }

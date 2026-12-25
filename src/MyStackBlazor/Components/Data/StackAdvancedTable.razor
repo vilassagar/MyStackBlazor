@@ -96,7 +96,7 @@
                         </button>
                     }
                     <button type="button"
-                            aria-label="Close filters"
+                            aria-label="@Labels.CloseFilters"
                             class="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                             @onclick="() => _showFilterPanel = false">
                         <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -166,7 +166,7 @@
                             }
 
                             <button type="button"
-                                    aria-label="Remove filter rule"
+                                    aria-label="@Labels.RemoveFilterRule"
                                     class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-input bg-background text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
                                     @onclick="() => RemoveFilter(r)">
                                 <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -271,6 +271,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public IEnumerable<TItem> Items { get; set; } = [];
     [Parameter] public List<AdvancedTableColumn<TItem>> Columns { get; set; } = [];
     [Parameter] public bool ShowSearch { get; set; } = true;

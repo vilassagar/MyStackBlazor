@@ -6,7 +6,7 @@
 
     @if (PeriodTypes.Count > 1 || AllowCustom)
     {
-        <div class="inline-flex rounded-md border border-input bg-muted/40 p-0.5" role="tablist" aria-label="Period type">
+        <div class="inline-flex rounded-md border border-input bg-muted/40 p-0.5" role="tablist" aria-label="@Labels.PeriodType">
             @foreach (var t in TypeOptions)
             {
                 var type = t;
@@ -23,11 +23,11 @@
     @if (Current.Type == PeriodType.Custom)
     {
         <div class="inline-flex items-center gap-1.5">
-            <input type="date" class="@InputClass" aria-label="Start date" disabled="@Disabled"
+            <input type="date" class="@InputClass" aria-label="@Labels.StartDate" disabled="@Disabled"
                    min="@Iso(Min)" max="@Iso(Max)"
                    value="@Iso(Current.Start)" @onchange="e => SetCustom(e.Value, isStart: true)" />
             <span class="text-muted-foreground" aria-hidden="true">–</span>
-            <input type="date" class="@InputClass" aria-label="End date" disabled="@Disabled"
+            <input type="date" class="@InputClass" aria-label="@Labels.EndDate" disabled="@Disabled"
                    min="@Iso(Min)" max="@Iso(Max)"
                    value="@Iso(Current.End)" @onchange="e => SetCustom(e.Value, isStart: false)" />
         </div>
@@ -49,7 +49,7 @@
 
     @if (ShowPresets && EffectivePresets.Count > 0)
     {
-        <select @key="_presetKey" class="@($"{InputClass} pe-7")" aria-label="Quick select period" disabled="@Disabled"
+        <select @key="_presetKey" class="@($"{InputClass} pe-7")" aria-label="@Labels.QuickSelectPeriod" disabled="@Disabled"
                 @onchange="OnPresetSelected">
             <option value="" disabled selected hidden>@PresetsPlaceholder</option>
             @for (var i = 0; i < EffectivePresets.Count; i++)

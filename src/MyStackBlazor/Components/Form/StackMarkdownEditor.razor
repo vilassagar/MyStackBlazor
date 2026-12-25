@@ -7,7 +7,7 @@
     @* ── Toolbar ── *@
     @if (ShowToolbar)
     {
-        <div class="flex flex-wrap items-center gap-0.5 border-b px-2 py-1.5" role="toolbar" aria-label="Markdown formatting">
+        <div class="flex flex-wrap items-center gap-0.5 border-b px-2 py-1.5" role="toolbar" aria-label="@Labels.MarkdownFormatting">
             @foreach (var btn in _toolbarButtons)
             {
                 var b = btn;
@@ -31,7 +31,7 @@
                 }
             }
 
-            <span class="ms-auto flex rounded-md border border-border text-xs" role="group" aria-label="View mode">
+            <span class="ms-auto flex rounded-md border border-border text-xs" role="group" aria-label="@Labels.ViewMode">
                 @foreach (var (label, mode) in new[] { ("Edit", "edit"), ("Split", "split"), ("Preview", "preview") })
                 {
                     var m = mode;
@@ -65,7 +65,7 @@
         @if (_viewMode != "edit")
         {
             <div class="flex-1 overflow-auto p-4 text-sm leading-relaxed prose-sm prose"
-                 aria-label="Markdown preview"
+                 aria-label="@Labels.MarkdownPreview"
                  aria-live="polite">
                 @if (string.IsNullOrWhiteSpace(Value))
                 {
@@ -87,6 +87,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public string?             Value       { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public string?             Placeholder { get; set; }

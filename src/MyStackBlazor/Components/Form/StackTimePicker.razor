@@ -26,7 +26,7 @@
                     OnChange="OnChange" OnBlur="OnInputBlurAsync">
         <SuffixTemplate>
             <button type="button" tabindex="-1" class="@ToggleButtonCls"
-                    aria-label="Open time list" aria-haspopup="dialog"
+                    aria-label="@Labels.OpenTimeList" aria-haspopup="dialog"
                     aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? PopupId : null)"
                     disabled="@(IsDisabled || ReadOnly)"
                     @onclick="ToggleAsync" @onclick:stopPropagation="true">

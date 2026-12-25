@@ -24,7 +24,7 @@
     <!-- ── Toolbar ───────────────────────────────────────────────── -->
     @if (Tools.Count > 0)
     {
-        <div role="toolbar" aria-label="Formatting" aria-controls="@ContentId"
+        <div role="toolbar" aria-label="@Labels.Formatting" aria-controls="@ContentId"
              class="@($"flex shrink-0 items-center gap-1 border-b bg-muted/40 p-1 {(AdaptiveToolBar ? "overflow-x-auto [scrollbar-width:thin]" : "flex-wrap")}")">
             @foreach (var tool in Tools)
             {
@@ -50,7 +50,7 @@
              hidden="@_htmlView"></div>
         @if (_htmlView)
         {
-            <textarea aria-label="HTML source" class="h-full w-full resize-none bg-background p-3 font-mono text-xs outline-hidden"
+            <textarea aria-label="@Labels.HtmlSource" class="h-full w-full resize-none bg-background p-3 font-mono text-xs outline-hidden"
                       @bind="_source" @bind:event="oninput"></textarea>
         }
     </div>
@@ -88,6 +88,10 @@
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public Expression<Func<string?>>? ValueExpression { get; set; }
@@ -282,13 +286,13 @@
 
         if (tool is ViewHtml)
         {
-            return @<button type="button" class="@ToolCls(_htmlView)" title="View HTML" aria-label="View HTML" aria-pressed="@(_htmlView ? "true" : "false")"
+            return @<button type="button" class="@ToolCls(_htmlView)" title="View HTML" aria-label="@Labels.ViewHtml" aria-pressed="@(_htmlView ? "true" : "false")"
                             disabled="@(!Enabled || ReadOnly)" @onclick="ToggleHtmlViewAsync"><span class="font-mono text-[11px]">&lt;/&gt;</span></button>;
         }
 
         if (tool is Format)
         {
-            return @<select aria-label="Format" class="@SelectCls" disabled="@disabled" value="@CurrentBlock" @onchange="OnFormatChangedAsync">
+            return @<select aria-label="@Labels.Format" class="@SelectCls" disabled="@disabled" value="@CurrentBlock" @onchange="OnFormatChangedAsync">
                 <option value="p">Paragraph</option>
                 @for (var level = 1; level <= 6; level++)
                 {
@@ -301,7 +305,7 @@
 
         if (tool is FontFamily fonts)
         {
-            return @<select aria-label="Font" class="@SelectCls" disabled="@disabled" @onchange="OnFontChangedAsync">
+            return @<select aria-label="@Labels.Font" class="@SelectCls" disabled="@disabled" @onchange="OnFontChangedAsync">
                 <option value="">Font</option>
                 @foreach (var font in fonts.Fonts)
                 {
@@ -312,7 +316,7 @@
 
         if (tool is FontSize)
         {
-            return @<select aria-label="Font size" class="@SelectCls" disabled="@disabled" @onchange="OnFontSizeChangedAsync">
+            return @<select aria-label="@Labels.FontSize" class="@SelectCls" disabled="@disabled" @onchange="OnFontSizeChangedAsync">
                 <option value="">Size</option>
                 @foreach (var (value, label) in FontSizes)
                 {

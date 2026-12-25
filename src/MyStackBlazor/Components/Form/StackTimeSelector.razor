@@ -7,7 +7,7 @@
     Columns follow the time parts of Format; Up/Down change a column, Left/Right switch columns, Enter confirms.
 *@
 
-<div class="@($"flex gap-1 p-2 {Class}".TrimEnd())" role="group" aria-label="Time">
+<div class="@($"flex gap-1 p-2 {Class}".TrimEnd())" role="group" aria-label="@Labels.Time">
     @for (var c = 0; c < _columns.Count; c++)
     {
         var columnIndex = c;
@@ -45,6 +45,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     /// <summary>The time shown and edited (its date part is kept).</summary>
     [Parameter] public DateTime? Value { get; set; }
     [Parameter] public EventCallback<DateTime?> ValueChanged { get; set; }

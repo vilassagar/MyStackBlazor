@@ -58,7 +58,7 @@
                 <svg class="h-3.5 w-3.5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
             </button>
         }
-        <button type="button" tabindex="-1" aria-label="Toggle list"
+        <button type="button" tabindex="-1" aria-label="@Labels.ToggleList"
                 class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
                 disabled="@(IsDisabled || ReadOnly)"
                 @onmousedown:preventDefault="true" @onclick="ToggleAsync">
