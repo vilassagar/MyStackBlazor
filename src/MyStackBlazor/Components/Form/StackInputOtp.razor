@@ -1,17 +1,25 @@
 @namespace MyStackBlazor.Components.Form
 @inject IJSRuntime JS
 
-<div class="flex items-center gap-2 @Class" @attributes="AdditionalAttributes">
+@* One labelled group of digit boxes. The first box takes SMS autofill (one-time-code), and a
+   pasted or autofilled code is spread across the boxes, so nobody has to retype it (WCAG 3.3.8). *@
+<div role="group"
+     aria-label="@AriaLabel"
+     class="flex items-center gap-2 @Class"
+     @attributes="AdditionalAttributes">
     @for (int i = 0; i < Length; i++)
     {
         var index = i;
-        <input type="text"
-               maxlength="1"
+        <input @ref="_inputs[index]"
+               type="text"
                inputmode="numeric"
                pattern="[0-9]*"
+               autocomplete="@(index == 0 ? "one-time-code" : "off")"
+               aria-label="@DigitLabel(index)"
                id="@($"otp-{Id}-{index}")"
                value="@(_digits.ElementAtOrDefault(index))"
                class="flex h-10 w-10 rounded-md border-2 border-input bg-background text-center text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+               @onfocus="() => SelectAsync(index)"
                @oninput="e => OnDigitInput(e, index)"
                @onkeydown="e => OnKeyDown(e, index)" />
         @if (GroupAt > 0 && index == GroupAt - 1 && index < Length - 1)
@@ -27,14 +35,22 @@
     [Parameter] public int GroupAt { get; set; } = 3;
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    /// <summary>Accessible name of the group, read before each digit's own label.</summary>
+    [Parameter] public string AriaLabel { get; set; } = "One-time code";
+    /// <summary>Label for one box; receives the 1-based position and the length.</summary>
+    [Parameter] public Func<int, int, string> DigitLabelFormat { get; set; } = (n, total) => $"Digit {n} of {total}";
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
     private string[] _digits = [];
+    private ElementReference[] _inputs = [];
+
+    private string DigitLabel(int index) => DigitLabelFormat(index + 1, Length);
 
     protected override void OnParametersSet()
     {
         _digits = new string[Length];
+        if (_inputs.Length != Length) _inputs = new ElementReference[Length];
         if (Value is not null)
             for (int i = 0; i < Math.Min(Value.Length, Length); i++)
                 _digits[i] = Value[i].ToString();
@@ -42,24 +58,55 @@
 
     private async Task OnDigitInput(ChangeEventArgs e, int index)
     {
-        var val = e.Value?.ToString() ?? "";
-        if (val.Length > 0 && char.IsDigit(val[0]))
+        var typed = new string((e.Value?.ToString() ?? "").Where(char.IsDigit).ToArray());
+
+        if (typed.Length == 0)
         {
-            _digits[index] = val[^1].ToString();
+            _digits[index] = "";
             await UpdateValue();
-            if (index < Length - 1)
-                await JS.InvokeVoidAsync("document.getElementById", $"otp-{Id}-{index + 1}");
+            return;
+        }
+
+        if (typed.Length == 1)
+        {
+            _digits[index] = typed;
         }
         else
         {
-            _digits[index] = "";
+            // Pasted or autofilled code: fill this box and the ones after it.
+            for (int k = 0; k < typed.Length && index + k < Length; k++)
+                _digits[index + k] = typed[k].ToString();
         }
+
+        await UpdateValue();
+        await FocusAsync(Math.Min(index + typed.Length, Length - 1));
     }
 
     private async Task OnKeyDown(KeyboardEventArgs e, int index)
     {
-        if (e.Key == "Backspace" && string.IsNullOrEmpty(_digits.ElementAtOrDefault(index)) && index > 0)
-            await JS.InvokeVoidAsync("document.getElementById", $"otp-{Id}-{index - 1}");
+        switch (e.Key)
+        {
+            case "Backspace" when string.IsNullOrEmpty(_digits.ElementAtOrDefault(index)) && index > 0:
+            case "ArrowLeft" when index > 0:
+                await FocusAsync(index - 1);
+                break;
+            case "ArrowRight" when index < Length - 1:
+                await FocusAsync(index + 1);
+                break;
+        }
+    }
+
+    private async Task FocusAsync(int index)
+    {
+        try { await _inputs[index].FocusAsync(); }
+        catch { /* Not rendered yet or prerendering. */ }
+    }
+
+    // Selecting the digit on focus means typing replaces it instead of appending.
+    private async Task SelectAsync(int index)
+    {
+        try { await JS.InvokeVoidAsync("MyStackBlazor.selectAll", _inputs[index]); }
+        catch { /* JS not loaded or prerendering. */ }
     }
 
     private async Task UpdateValue()
