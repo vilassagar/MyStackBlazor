@@ -77,6 +77,11 @@ jobs:
 
       - name: Start demo and run browser regressions
         shell: bash
+        env:
+          # Axe scans every demo page in both themes. They only report for now: results go to
+          # the job summary and TestResults/axe. Set to "critical,serious" to fail on those.
+          A11Y_FAIL_ON: ""
+          AXE_REPORT_DIR: ${{ github.workspace }}/TestResults/axe
         run: |
           dotnet run --project samples/MyStackBlazor.Demo --no-build -c Release --no-launch-profile --urls http://127.0.0.1:5080 > /tmp/mystack-demo.log 2>&1 &
           demo_pid=$!
@@ -112,7 +117,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: TestResults/**/*.trx
+          path: |
+            TestResults/**/*.trx
+            TestResults/axe/*.json
 
   publish:
     name: Publish validated NuGet packages
