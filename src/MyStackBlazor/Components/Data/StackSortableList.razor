@@ -1,7 +1,10 @@
 @namespace MyStackBlazor.Components.Data
 @typeparam TItem
 
-<div class="@($"flex flex-col gap-1 {Class}".Trim())" @attributes="AdditionalAttributes">
+@* Reorder by dragging, by keyboard (Alt + Up/Down on a focused item) or, with ShowMoveButtons,
+   by single taps (WCAG 2.5.7, 2.1.1). Each move is announced in a polite live region. *@
+<span id="@HelpId" class="sr-only">@KeyboardHint</span>
+<div class="@($"flex flex-col gap-1 {Class}".Trim())" role="list" @attributes="AdditionalAttributes">
     @if (Items is not null)
     {
         @for (int i = 0; i < Items.Count; i++)
@@ -9,28 +12,75 @@
             var index = i;
             var item = Items[index];
             <div @key="item"
+                 @ref="_refs[index]"
+                 role="listitem"
+                 tabindex="0"
+                 aria-describedby="@HelpId"
                  draggable="true"
-                 class="@($"cursor-grab rounded-md border border-border bg-background transition-all active:cursor-grabbing {(_draggedIndex == index ? "opacity-40 border-dashed border-primary" : "")} {(_dragOverIndex == index && _draggedIndex != index ? "border-primary ring-1 ring-primary" : "")}")"
+                 class="@($"cursor-grab rounded-md border border-border bg-background transition-all active:cursor-grabbing {(ShowMoveButtons ? "flex items-center gap-2 pe-1" : "")} {(_draggedIndex == index ? "opacity-40 border-dashed border-primary" : "")} {(_dragOverIndex == index && _draggedIndex != index ? "border-primary ring-1 ring-primary" : "")}")"
                  @ondragstart="() => OnDragStart(index)"
                  @ondragover="() => OnDragOver(index)"
                  @ondragover:preventDefault="true"
                  @ondrop="() => OnDrop(index)"
-                 @ondragend="OnDragEnd">
-                @ItemTemplate(item)
+                 @ondragend="OnDragEnd"
+                 @onkeydown="e => OnKeyDown(e, index)">
+                @if (ShowMoveButtons)
+                {
+                    <div class="min-w-0 flex-1">@ItemTemplate(item)</div>
+                    <button type="button" class="inline-grid min-h-6 min-w-6 place-items-center rounded-sm text-muted-foreground hover:bg-accent disabled:opacity-30"
+                            aria-label="@MoveUpLabel(Label(item))" disabled="@(index == 0)"
+                            @onclick="() => MoveAsync(index, index - 1, keepFocus: false)">
+                        <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                    </button>
+                    <button type="button" class="inline-grid min-h-6 min-w-6 place-items-center rounded-sm text-muted-foreground hover:bg-accent disabled:opacity-30"
+                            aria-label="@MoveDownLabel(Label(item))" disabled="@(index == Items.Count - 1)"
+                            @onclick="() => MoveAsync(index, index + 1, keepFocus: false)">
+                        <svg class="h-4 w-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                }
+                else
+                {
+                    @ItemTemplate(item)
+                }
             </div>
         }
     }
 </div>
+<div role="status" aria-live="polite" class="sr-only">@_announcement</div>
 
 @code {
     [Parameter, EditorRequired] public IList<TItem> Items { get; set; } = default!;
     [Parameter, EditorRequired] public RenderFragment<TItem> ItemTemplate { get; set; } = default!;
     [Parameter] public EventCallback<IList<TItem>> ItemsChanged { get; set; }
+    /// <summary>Show Move up / Move down buttons on each item, for people who can't drag.</summary>
+    [Parameter] public bool ShowMoveButtons { get; set; }
+    /// <summary>Text for an item in announcements and button labels. Defaults to ToString().</summary>
+    [Parameter] public Func<TItem, string>? ItemLabel { get; set; }
+    [Parameter] public string KeyboardHint { get; set; } = "Press Alt and the up or down arrow to move this item.";
+    [Parameter] public Func<string, int, int, string> MovedAnnouncement { get; set; } =
+        (label, position, count) => $"Moved {label} to position {position} of {count}.";
+    [Parameter] public Func<string, string> MoveUpLabel { get; set; } = label => $"Move {label} up";
+    [Parameter] public Func<string, string> MoveDownLabel { get; set; } = label => $"Move {label} down";
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
+    private readonly string _id = $"msb-sortable-{Guid.NewGuid():N}";
+    private string HelpId => $"{_id}-help";
+    private ElementReference[] _refs = [];
     private int? _draggedIndex;
     private int? _dragOverIndex;
+    private int? _focusIndex;
+    private string _announcement = "";
+
+    protected override void OnParametersSet() => EnsureRefs();
+
+    private void EnsureRefs()
+    {
+        var count = Items?.Count ?? 0;
+        if (_refs.Length != count) _refs = new ElementReference[count];
+    }
+
+    private string Label(TItem item) => ItemLabel?.Invoke(item) ?? item?.ToString() ?? "";
 
     private void OnDragStart(int index)
     {
@@ -68,5 +118,39 @@
     {
         _draggedIndex = null;
         _dragOverIndex = null;
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e, int index)
+    {
+        if (!e.AltKey) return;
+        if (e.Key == "ArrowUp") await MoveAsync(index, index - 1, keepFocus: true);
+        else if (e.Key == "ArrowDown") await MoveAsync(index, index + 1, keepFocus: true);
+    }
+
+    // Moves one item to a neighbouring position (no drag needed) and announces where it went.
+    private async Task MoveAsync(int from, int to, bool keepFocus)
+    {
+        if (Items is null || from < 0 || from >= Items.Count || to < 0 || to >= Items.Count) return;
+
+        var moved = Items[from];
+        Items.RemoveAt(from);
+        Items.Insert(to, moved);
+        EnsureRefs();
+
+        _announcement = MovedAnnouncement(Label(moved), to + 1, Items.Count);
+        if (keepFocus) _focusIndex = to;
+
+        await ItemsChanged.InvokeAsync(Items);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Moving a keyed element in the DOM drops focus, so put it back on the moved item.
+        if (_focusIndex is int i && i < _refs.Length)
+        {
+            _focusIndex = null;
+            try { await _refs[i].FocusAsync(); }
+            catch { /* Not rendered yet or prerendering. */ }
+        }
     }
 }

@@ -1,6 +1,6 @@
 @namespace MyStackBlazor.Components.Layout
 
-<div style="@PanelStyle" class="overflow-hidden @Class" @attributes="AdditionalAttributes">
+<div id="@(Group is not null && _index >= 0 ? Group.PanelId(_index) : null)" style="@PanelStyle" class="overflow-hidden @Class" @attributes="AdditionalAttributes">
     @ChildContent
 </div>
 
