@@ -162,6 +162,33 @@ ThemeService.Toggle();
 bool isDark = ThemeService.IsDark;
 ```
 
+### Design tokens
+
+Components read their colours, radii and sizes from CSS custom properties. To theme the library, override the tokens in your own stylesheet instead of overriding component classes:
+
+```css
+:root {
+  --color-primary: hsl(262 83% 58%);
+  --radius-md: 0.5rem;
+}
+.dark {
+  --color-primary: hsl(262 90% 72%);
+}
+```
+
+| Token | What it controls |
+|---|---|
+| `--color-background`, `--color-foreground` | Page surface and body text |
+| `--color-card`, `--color-popover` (and `-foreground`) | Cards, menus, popovers and dialogs |
+| `--color-primary`, `--color-secondary`, `--color-accent`, `--color-destructive` (and `-foreground`) | Buttons, selection and status |
+| `--color-muted`, `--color-muted-foreground` | Quiet surfaces and secondary text. Keep 4.5:1 between the two. |
+| `--color-border`, `--color-input`, `--color-ring` | Dividers, field outlines (keep 3:1 against the background) and focus rings |
+| `--radius-sm`, `--radius-md`, `--radius-lg` | Corner rounding |
+| `--msb-target` | Smallest size of icon-only buttons: 24px, or 44px on touch screens |
+| `--msb-sticky-offset` | How far focused elements scroll clear of a sticky header (default 4.5rem) |
+
+The stylesheet already adjusts for user settings: darker or lighter tokens under `prefers-contrast: more`, system colours under `forced-colors: active`, almost no motion under `prefers-reduced-motion`, and taller lines for Devanagari text (`lang="mr"`, `"hi"` and others).
+
 ## Core Component Families
 
 ### Common
