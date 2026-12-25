@@ -1,9 +1,14 @@
 @namespace MyStackBlazor.Components.Navigation
 
 <button type="button"
+        @ref="_button"
+        id="@Item?.TriggerId"
         class="@ComputedClass"
+        data-msb-nav-top
         aria-expanded="@((Item?.IsOpen ?? false).ToString().ToLower())"
+        aria-controls="@(Item?.IsOpen == true ? Item.ContentId : null)"
         @onclick="Toggle"
+        @onkeydown="OnKeyDown"
         @attributes="AdditionalAttributes">
     @ChildContent
     <svg xmlns="http://www.w3.org/2000/svg"
@@ -37,5 +42,21 @@
     private string ChevronClass =>
         $"h-3 w-3 shrink-0 transition-transform duration-200 {(Item?.IsOpen ?? false ? "rotate-180" : "")}";
 
+    private ElementReference _button;
+
+    protected override void OnInitialized()
+    {
+        if (Item is not null) Item.Trigger = this;
+    }
+
+    internal ValueTask FocusAsync() => _button.FocusAsync();
+
     private void Toggle() => Item?.Toggle();
+
+    // Down on a closed trigger opens the panel and moves into its first link.
+    // On an open trigger the script moves focus itself.
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "ArrowDown" && Item is { IsOpen: false }) Item.Open(focusFirstLink: true);
+    }
 }

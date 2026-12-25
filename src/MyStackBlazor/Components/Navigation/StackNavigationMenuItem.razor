@@ -1,26 +1,86 @@
 @namespace MyStackBlazor.Components.Navigation
+@inject IJSRuntime JS
+@implements IDisposable
 
 <CascadingValue Value="this">
-    <li class="relative @Class">
+    <li class="relative @Class" @onkeydown="OnKeyDown" @onfocusin="CancelClose" @onfocusout="CloseSoon">
         @ChildContent
     </li>
 </CascadingValue>
 
 @code {
+    [CascadingParameter] public StackNavigationMenu? Menu { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string? Class { get; set; }
 
+    private readonly string _id = $"msb-nav-{Guid.NewGuid():N}";
+    private CancellationTokenSource? _closeCts;
+    private bool _focusFirstLink;
+
+    internal string TriggerId => _id + "-trigger";
+    internal string ContentId => _id + "-content";
     internal bool IsOpen { get; private set; }
+    internal StackNavigationMenuTrigger? Trigger { get; set; }
 
     internal void Toggle()
     {
-        IsOpen = !IsOpen;
+        if (IsOpen) Close();
+        else Open();
+    }
+
+    internal void Open(bool focusFirstLink = false)
+    {
+        IsOpen = true;
+        _focusFirstLink = focusFirstLink;
+        Menu?.Opened(this);
         StateHasChanged();
     }
 
     internal void Close()
     {
+        if (!IsOpen) return;
         IsOpen = false;
+        Menu?.Closed(this);
         StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusFirstLink || !IsOpen) return;
+        _focusFirstLink = false;
+        try { await JS.InvokeVoidAsync("MyStackBlazor.navMenuFocusFirst", ContentId); }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+    // Escape closes the panel and puts focus back on its trigger.
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key != "Escape" || !IsOpen) return;
+        Close();
+        if (Trigger is not null) await Trigger.FocusAsync();
+    }
+
+    // Focus leaving the item closes its panel. Focus moving inside the item cancels the close,
+    // because focusin on the new element follows focusout on the old one.
+    private async Task CloseSoon()
+    {
+        CancelClose();
+        var cts = _closeCts = new CancellationTokenSource();
+        try { await Task.Delay(150, cts.Token); }
+        catch (TaskCanceledException) { return; }
+        Close();
+    }
+
+    private void CancelClose()
+    {
+        _closeCts?.Cancel();
+        _closeCts = null;
+    }
+
+    public void Dispose()
+    {
+        CancelClose();
+        Menu?.Closed(this);
     }
 }

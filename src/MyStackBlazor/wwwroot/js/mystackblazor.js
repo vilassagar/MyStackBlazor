@@ -786,6 +786,129 @@ window.MyStackBlazor = {
         el.addEventListener('keydown', el._msAcKeys);
     },
 
+    // Splitter: drag the divider, or use the arrow keys, Home and End, to resize the pane before it.
+    // Space comes from the pane after it, so the panes always fill the splitter.
+    splitterInit(divider, horizontal, stepPercent) {
+        if (!divider || divider._msbSplitter) return;
+        const pane = divider.previousElementSibling;
+        const next = divider.nextElementSibling;
+        const container = divider.parentElement;
+        if (!pane || !container) return;
+        divider._msbSplitter = true;
+        const MIN = 40;
+        const prop = horizontal ? 'width' : 'height';
+        const sizeOf = (el) => el ? el.getBoundingClientRect()[prop] : 0;
+        const total = () => sizeOf(container) || 1;
+        // Only the pane after the divider gives up space, so it bounds how far this one can grow.
+        const limits = () => {
+            const room = sizeOf(pane) + (next ? sizeOf(next) : 0);
+            return { min: MIN, max: Math.max(MIN, room - MIN), room };
+        };
+        const set = (size) => {
+            const { min, max, room } = limits();
+            const v = Math.min(max, Math.max(min, size));
+            pane.style[prop] = v + 'px';
+            // A fixed-size neighbour shrinks by what this pane gains; the flexible last pane does it by itself.
+            if (next && next.style[prop]) next.style[prop] = (room - v) + 'px';
+            update();
+        };
+        const update = () => {
+            const t = total();
+            const { min, max } = limits();
+            divider.setAttribute('aria-valuenow', Math.round(sizeOf(pane) / t * 100));
+            divider.setAttribute('aria-valuemin', Math.round(min / t * 100));
+            divider.setAttribute('aria-valuemax', Math.round(max / t * 100));
+        };
+        const rtl = () => horizontal && getComputedStyle(container).direction === 'rtl';
+
+        divider.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            divider.focus();
+            const start = horizontal ? e.clientX : e.clientY;
+            const startSize = sizeOf(pane);
+            const flip = rtl() ? -1 : 1;
+            divider.setPointerCapture(e.pointerId);
+            const move = (ev) => set(startSize + ((horizontal ? ev.clientX : ev.clientY) - start) * flip);
+            const end = () => {
+                divider.removeEventListener('pointermove', move);
+                divider.removeEventListener('pointerup', end);
+                divider.removeEventListener('pointercancel', end);
+            };
+            divider.addEventListener('pointermove', move);
+            divider.addEventListener('pointerup', end);
+            divider.addEventListener('pointercancel', end);
+        });
+
+        divider.addEventListener('keydown', (e) => {
+            const step = total() * (stepPercent || 5) / 100;
+            const back = horizontal ? (rtl() ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp';
+            const fwd = horizontal ? (rtl() ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown';
+            let size;
+            switch (e.key) {
+                case back: size = sizeOf(pane) - step; break;
+                case fwd: size = sizeOf(pane) + step; break;
+                case 'Home': size = limits().min; break;
+                case 'End': size = limits().max; break;
+                default: return;
+            }
+            e.preventDefault();
+            set(size);
+        });
+
+        update();
+        if (window.ResizeObserver) new ResizeObserver(update).observe(container);
+    },
+
+    // Navigation menu (WAI-ARIA disclosure navigation). Left, Right, Home and End move between the
+    // top-level triggers and links; Up, Down, Home and End move through the links of an open panel.
+    navMenuKeys(nav) {
+        if (!nav || nav._msbNavKeys) return;
+        const focusables = (root) => [...root.querySelectorAll('a[href], button:not([disabled])')]
+            .filter(el => el.offsetParent !== null || el === document.activeElement);
+        const move = (items, i, key, prev, next) => {
+            switch (key) {
+                case next: return items[(i + 1) % items.length];
+                case prev: return items[i <= 0 ? items.length - 1 : i - 1];
+                case 'Home': return items[0];
+                case 'End': return items[items.length - 1];
+                default: return null;
+            }
+        };
+        nav._msbNavKeys = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            const panel = e.target.closest('[data-msb-nav-panel]');
+            if (panel && nav.contains(panel)) {
+                const links = focusables(panel);
+                const target = links.length && move(links, links.indexOf(e.target), e.key, 'ArrowUp', 'ArrowDown');
+                if (target) { e.preventDefault(); target.focus(); }
+                return;
+            }
+            if (!e.target.hasAttribute('data-msb-nav-top')) return;
+            // Down on a trigger: an open panel takes focus here; a closed one is opened by the component.
+            if (e.key === 'ArrowDown' && e.target.hasAttribute('aria-expanded')) {
+                e.preventDefault();
+                if (e.target.getAttribute('aria-expanded') === 'true') {
+                    const panelEl = document.getElementById(e.target.getAttribute('aria-controls'));
+                    const first = panelEl && focusables(panelEl)[0];
+                    first?.focus();
+                }
+                return;
+            }
+            const top = [...nav.querySelectorAll('[data-msb-nav-top]')].filter(el => !el.disabled);
+            const rtl = getComputedStyle(nav).direction === 'rtl';
+            const target = move(top, top.indexOf(e.target), e.key,
+                rtl ? 'ArrowRight' : 'ArrowLeft', rtl ? 'ArrowLeft' : 'ArrowRight');
+            if (target) { e.preventDefault(); target.focus(); }
+        };
+        nav.addEventListener('keydown', nav._msbNavKeys);
+    },
+
+    navMenuFocusFirst(panelId) {
+        const panel = document.getElementById(panelId);
+        panel?.querySelector('a[href], button:not([disabled])')?.focus();
+    },
+
     dropDownScrollIntoView(listId, index) {
         const list = document.getElementById(listId);
         const item = list?.querySelector(`[data-index="${index}"]`);

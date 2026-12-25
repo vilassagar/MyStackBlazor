@@ -1,12 +1,45 @@
 @namespace MyStackBlazor.Components.Navigation
+@inject IJSRuntime JS
 
-<nav class="relative z-10 flex max-w-max flex-1 items-center justify-center @Class"
-     @attributes="AdditionalAttributes">
-    @ChildContent
-</nav>
+@* Disclosure navigation (WAI-ARIA APG): Left and Right move between top-level triggers and links,
+   Home and End jump to the ends, Down opens a panel and Up and Down move through its links. *@
+<CascadingValue Value="this" IsFixed="true">
+    <nav @ref="_nav"
+         class="relative z-10 flex max-w-max flex-1 items-center justify-center @Class"
+         aria-label="@AriaLabel"
+         @attributes="AdditionalAttributes">
+        @ChildContent
+    </nav>
+</CascadingValue>
 
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Names the navigation landmark, e.g. "Main". Needed when a page has more than one nav.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private ElementReference _nav;
+    private StackNavigationMenuItem? _open;
+
+    // Only one panel is open at a time.
+    internal void Opened(StackNavigationMenuItem item)
+    {
+        if (_open is not null && _open != item) _open.Close();
+        _open = item;
+    }
+
+    internal void Closed(StackNavigationMenuItem item)
+    {
+        if (_open == item) _open = null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { await JS.InvokeVoidAsync("MyStackBlazor.navMenuKeys", _nav); }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { /* Prerendering. */ }
+        catch (JSException) { /* Script not loaded. */ }
+    }
 }

@@ -6,6 +6,7 @@
 <a href="@Href"
    class="@ComputedClass"
    aria-current="@(IsActive ? "page" : null)"
+   data-msb-nav-top="@(Content is null ? "" : null)"
    @onclick="HandleClick"
    @attributes="AdditionalAttributes">
     @ChildContent
@@ -13,6 +14,8 @@
 
 @code {
     [CascadingParameter] public StackNavigationMenuItem? Item { get; set; }
+    // Set when the link sits in a dropdown panel; top-level links take part in Left and Right.
+    [CascadingParameter] public StackNavigationMenuContent? Content { get; set; }
     [Parameter] public string? Href { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string Size { get; set; } = "md";
