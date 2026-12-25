@@ -1,12 +1,19 @@
 @namespace MyStackBlazor.Components.Navigation
+@inject IJSRuntime JS
 
+@* WAI-ARIA menu button: Enter, Space or ArrowDown opens and focuses the first item, ArrowUp the last;
+   arrows, Home and End move between items; Escape closes and returns focus to the trigger; Tab closes. *@
 <CascadingValue Value="this">
-    <div class="relative inline-block @Class" @attributes="AdditionalAttributes">
-        <div @onclick="Toggle">@Trigger</div>
+    <div class="relative inline-block @Class" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes">
+        <div @ref="_triggerHost" @onclick="Toggle">@Trigger</div>
 
         @if (IsOpen)
         {
-            <div class="absolute z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-fade-in @AlignClass top-full mt-1">
+            <div @ref="_menu"
+                 id="@_menuId"
+                 role="menu"
+                 aria-orientation="vertical"
+                 class="absolute z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-fade-in @AlignClass top-full mt-1">
                 @Content
             </div>
         }
@@ -20,6 +27,17 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
+    private static readonly string[] MenuKeys = ["ArrowDown", "ArrowUp", "Home", "End", " "];
+    private readonly string _menuId = $"msb-menu-{Guid.NewGuid():N}";
+    private readonly List<StackDropdownMenuItem> _items = new();
+    private ElementReference _triggerHost;
+    private ElementReference _menu;
+    private StackDropdownMenuItem? _current;
+    private bool? _syncedOpen;
+    private bool _returnFocus;
+    private bool _focusLast;
+    private bool _focusPending;
+
     private bool IsOpen { get; set; }
 
     private string AlignClass => Align switch
@@ -29,15 +47,94 @@
         _        => "left-0",
     };
 
+    internal void Register(StackDropdownMenuItem item)
+    {
+        if (!_items.Contains(item)) _items.Add(item);
+    }
+
+    internal void Unregister(StackDropdownMenuItem item)
+    {
+        _items.Remove(item);
+        if (_current == item) _current = null;
+    }
+
+    internal void SetCurrent(StackDropdownMenuItem item) => _current = item;
+
     internal void Toggle()
     {
-        IsOpen = !IsOpen;
+        if (IsOpen) Close();
+        else Open(focusLast: false);
+    }
+
+    internal void Close() => Close(returnFocus: true);
+
+    internal void Close(bool returnFocus)
+    {
+        if (!IsOpen) return;
+        IsOpen = false;
+        _returnFocus = returnFocus;
         StateHasChanged();
     }
 
-    internal void Close()
+    private void Open(bool focusLast)
     {
-        IsOpen = false;
+        IsOpen = true;
+        _focusLast = focusLast;
+        _focusPending = true;
         StateHasChanged();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (!IsOpen)
+        {
+            // The menu is not rendered, so the key came from the trigger.
+            if (e.Key is "ArrowDown" or "ArrowUp") Open(focusLast: e.Key == "ArrowUp");
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case "Escape": Close(returnFocus: true); return;
+            case "Tab": Close(returnFocus: false); return;
+        }
+
+        var enabled = _items.Where(i => !i.Disabled).ToList();
+        if (enabled.Count == 0) return;
+        var i = _current is null ? -1 : enabled.IndexOf(_current);
+        var next = e.Key switch
+        {
+            "ArrowDown" => (i + 1) % enabled.Count,
+            "ArrowUp" => i <= 0 ? enabled.Count - 1 : i - 1,
+            "Home" => 0,
+            "End" => enabled.Count - 1,
+            _ => -1
+        };
+        if (next >= 0) await enabled[next].FocusAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_syncedOpen != IsOpen)
+        {
+            var focusTrigger = !IsOpen && _returnFocus;
+            _syncedOpen = IsOpen;
+            _returnFocus = false;
+            await TryJsAsync("MyStackBlazor.popupTrigger", _triggerHost, _menuId, "menu", IsOpen, focusTrigger);
+            if (IsOpen) await TryJsAsync("MyStackBlazor.dropDownPreventKeys", _menu, MenuKeys);
+        }
+
+        if (IsOpen && _focusPending)
+        {
+            _focusPending = false;
+            var enabled = _items.Where(i => !i.Disabled).ToList();
+            if (enabled.Count > 0) await (_focusLast ? enabled[^1] : enabled[0]).FocusAsync();
+        }
+    }
+
+    private async Task TryJsAsync(string identifier, params object[] args)
+    {
+        try { await JS.InvokeVoidAsync(identifier, args); }
+        catch { /* JS not loaded or prerendering. */ }
     }
 }

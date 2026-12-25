@@ -1,10 +1,18 @@
 @namespace MyStackBlazor.Components.Overlays
+@inject IJSRuntime JS
 
-<div class="relative inline-block @Class">
-    <div @onclick="Toggle">@Trigger</div>
+@* Non-modal popover: the trigger reports aria-expanded, focus moves into the panel on open,
+   and Escape closes it and returns focus to the trigger. *@
+<div class="relative inline-block @Class" @onkeydown="OnKeyDown">
+    <div @ref="_triggerHost" @onclick="Toggle">@Trigger</div>
     @if (IsOpen)
     {
-        <div class="absolute z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden animate-fade-in @AlignClass top-full mt-1">
+        <div @ref="_panel"
+             id="@_id"
+             role="dialog"
+             aria-label="@AriaLabel"
+             tabindex="-1"
+             class="absolute z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden animate-fade-in @AlignClass top-full mt-1">
             @Content
         </div>
     }
@@ -14,7 +22,15 @@
     [Parameter] public RenderFragment? Trigger { get; set; }
     [Parameter] public RenderFragment? Content { get; set; }
     [Parameter] public string Align { get; set; } = "start";
+    /// <summary>Accessible name of the popover panel, e.g. "Filters".</summary>
+    [Parameter] public string? AriaLabel { get; set; }
     [Parameter] public string? Class { get; set; }
+
+    private readonly string _id = $"msb-popover-{Guid.NewGuid():N}";
+    private ElementReference _triggerHost;
+    private ElementReference _panel;
+    private bool? _syncedOpen;
+    private bool _returnFocus;
 
     private bool IsOpen { get; set; }
 
@@ -25,5 +41,35 @@
         _        => "left-0",
     };
 
-    private void Toggle() => IsOpen = !IsOpen;
+    private void Toggle()
+    {
+        IsOpen = !IsOpen;
+        _returnFocus = false;
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && IsOpen)
+        {
+            IsOpen = false;
+            _returnFocus = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_syncedOpen == IsOpen) return;
+        _syncedOpen = IsOpen;
+        var focusTrigger = !IsOpen && _returnFocus;
+        _returnFocus = false;
+
+        try { await JS.InvokeVoidAsync("MyStackBlazor.popupTrigger", _triggerHost, _id, "dialog", IsOpen, focusTrigger); }
+        catch { /* JS not loaded or prerendering. */ }
+
+        if (IsOpen)
+        {
+            try { await _panel.FocusAsync(); }
+            catch { /* Not rendered yet or prerendering. */ }
+        }
+    }
 }

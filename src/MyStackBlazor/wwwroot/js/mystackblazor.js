@@ -734,6 +734,17 @@ window.MyStackBlazor = {
         else t.removeAttribute('aria-describedby');
     },
 
+    // Menu button / popover: mirror the open state on the consumer's trigger element.
+    popupTrigger(host, popupId, popupType, expanded, focus) {
+        const t = host?.querySelector('a[href],button,input,select,textarea,[tabindex]') ?? host;
+        if (!t) return;
+        t.setAttribute('aria-haspopup', popupType);
+        t.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        if (expanded) t.setAttribute('aria-controls', popupId);
+        else t.removeAttribute('aria-controls');
+        if (focus) t.focus();
+    },
+
     // Caret helpers for the masked text box.
     getCaret(el) { return el ? el.selectionStart ?? 0 : 0; },
     setCaret(el, pos) { if (el && document.activeElement === el) el.setSelectionRange(pos, pos); },
