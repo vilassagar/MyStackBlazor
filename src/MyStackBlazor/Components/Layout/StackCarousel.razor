@@ -34,10 +34,13 @@
             @for (var i = 0; i < _count; i++)
             {
                 var idx = i;
+                @* 24px hit area (44px on touch screens) around the small visible dot (WCAG 2.5.8). *@
                 <button type="button"
                         aria-label="Go to slide @(idx + 1)"
-                        class="h-2 w-2 rounded-full transition-all @(idx == _current ? "bg-primary w-4" : "bg-primary/40")"
+                        aria-current="@(idx == _current ? "true" : null)"
+                        class="msb-target rounded-full"
                         @onclick="() => GoTo(idx)">
+                    <span aria-hidden="true" class="block h-2 rounded-full transition-all @(idx == _current ? "bg-primary w-4" : "bg-primary/40 w-2")"></span>
                 </button>
             }
         </div>
