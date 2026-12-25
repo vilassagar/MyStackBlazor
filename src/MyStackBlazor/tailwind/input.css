@@ -33,7 +33,7 @@
   --color-secondary:            hsl(214 60% 93%);
   --color-secondary-foreground: hsl(221 70% 30%);
   --color-muted:                hsl(214 40% 94%);
-  --color-muted-foreground:     hsl(215 20% 46%);
+  --color-muted-foreground:     hsl(215 20% 42%); /* 4.9:1 on muted, 5.4:1 on background (WCAG 1.4.3) */
   --color-accent:               hsl(214 100% 91%);
   --color-accent-foreground:    hsl(224 76% 35%);
   --color-destructive:          hsl(0 74% 43%);
@@ -95,6 +95,9 @@
     to   { transform: rotate(360deg); }
   }
 }
+
+/* Native controls, scrollbars and autofill follow the theme from the first paint. */
+:root { color-scheme: light; }
 
 /* ------------------------------------------------------------------ */
 /*  Dark theme token overrides  — deep navy + vivid-blue accents        */
@@ -187,11 +190,76 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-accordion-down, .animate-accordion-up,
-  .animate-slide-in-from-left, .animate-slide-in-from-right,
-  .animate-slide-out-to-right, .animate-slide-in-from-bottom,
-  .animate-fade-in, .animate-fade-out, .animate-pulse {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
+  /* WCAG 2.3.3: no movement from transitions or animations. Spinners keep turning,
+     slower, because they show that work is still in progress. */
+  *:not(.animate-spin), *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin { animation-duration: 2s !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Focus not obscured (WCAG 2.4.11)                                    */
+/*  Sticky headers mark themselves with data-msb-sticky; the page then   */
+/*  scrolls focused elements and #anchors clear of them. Override the    */
+/*  offset with --msb-sticky-offset if your header is taller.            */
+/* ------------------------------------------------------------------ */
+html:has([data-msb-sticky]) {
+  scroll-padding-block-start: var(--msb-sticky-offset, 4.5rem);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Target size (WCAG 2.5.8): small icon buttons get at least a 24px     */
+/*  hit area, and 44px on touch screens (MAUI Blazor Hybrid, phones).   */
+/* ------------------------------------------------------------------ */
+:root { --msb-target: 24px; }
+@media (pointer: coarse) {
+  :root { --msb-target: 44px; }
+}
+@layer components {
+  .msb-target {
+    min-inline-size: var(--msb-target);
+    min-block-size: var(--msb-target);
+    display: inline-grid;
+    place-items: center;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Forced colors / Windows high contrast (WCAG 1.4.11)                 */
+/*  Checked states drawn only with background colour disappear here,   */
+/*  so map them to system colours.                                      */
+/* ------------------------------------------------------------------ */
+@media (forced-colors: active) {
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"] {
+    border: 1px solid ButtonText;
+  }
+  [role="switch"] > span {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  [role="switch"][aria-checked="true"],
+  [role="checkbox"][aria-checked="true"],
+  [role="checkbox"][aria-checked="mixed"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  [role="switch"][aria-checked="true"] > span {
+    background: HighlightText;
+  }
+  [role="radio"][aria-checked="true"] > div {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  [role="progressbar"] > div {
+    forced-color-adjust: none;
+    background: Highlight;
   }
 }
