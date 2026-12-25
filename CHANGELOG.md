@@ -9,6 +9,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.0](https://github.com/vilassagar/MyStackBlazor/compare/v1.5.0...v1.6.0) (2026-12-25)
+
+
+### Features
+
+* add TagInput, CopyButton, StatCard, DescriptionList, Sparkline, Countdown, InfiniteScroll, BottomNavigation ([a64abf5](https://github.com/vilassagar/MyStackBlazor/commit/a64abf52aad22ad056b5548f1229526df160a215))
+* fill BlazorBootstrap component gaps, extend DataGrid, add docs site ([e812708](https://github.com/vilassagar/MyStackBlazor/commit/e812708025d2c4459782f13b280f9fc449d96220))
+
+
+### Bug Fixes
+
+* **a11y:** accordion, slider and toast semantics ([5c43188](https://github.com/vilassagar/MyStackBlazor/commit/5c43188727b5684c04f830a7dcbfe3ee0a20589f))
+* **a11y:** accordion, slider and toast semantics ([dc478f6](https://github.com/vilassagar/MyStackBlazor/commit/dc478f6f1e5a6916af229bc67e0135e17af68b11))
+* **a11y:** contrast, reduced motion, forced colors and target sizes ([367edf6](https://github.com/vilassagar/MyStackBlazor/commit/367edf62fb804434d18e738a6757ba738500544e))
+* **a11y:** contrast, reduced motion, forced colors and target sizes ([ed884c1](https://github.com/vilassagar/MyStackBlazor/commit/ed884c1e2c51c8ba1a4c2db49477417b694a26db))
+* **a11y:** high-contrast tokens, Devanagari typography, documented tokens ([cb626ed](https://github.com/vilassagar/MyStackBlazor/commit/cb626ede9f0d43cb0e1c1cc2f122efa25c8f43db))
+* **a11y:** high-contrast tokens, Devanagari typography, documented tokens ([7436358](https://github.com/vilassagar/MyStackBlazor/commit/74363589e8579aac78f665bd86ca5e6cea53a5d8))
+* **a11y:** keep keyboard focus visible in forced-colors mode ([31bf58f](https://github.com/vilassagar/MyStackBlazor/commit/31bf58fb21cabb68db529b2853d842ea2237605a))
+* **a11y:** keep keyboard focus visible in forced-colors mode ([3c00b6d](https://github.com/vilassagar/MyStackBlazor/commit/3c00b6ddb61c0d074300a43a57db33c19d9c4630))
+* **a11y:** keyboard and tap alternatives to dragging ([e096ac2](https://github.com/vilassagar/MyStackBlazor/commit/e096ac25327f926feeea04667708ecafd63920c4))
+* **a11y:** keyboard and tap alternatives to dragging ([20ced15](https://github.com/vilassagar/MyStackBlazor/commit/20ced159485f77bd3946b682d6ae1dd8f9ac3038))
+* **a11y:** keyboard support for context menu, menubar and hover card ([e1b9b67](https://github.com/vilassagar/MyStackBlazor/commit/e1b9b6711f359d7e1e2ae0408fd6f4724cce09f9))
+* **a11y:** keyboard support for context menu, menubar and hover card ([b8f833e](https://github.com/vilassagar/MyStackBlazor/commit/b8f833ee039ed38cc09310ea283e8ccca7cc5fb4))
+* **a11y:** keyboard support for dropdown menu and popover ([72fdbf5](https://github.com/vilassagar/MyStackBlazor/commit/72fdbf56d359a513d9c07a815e00f4ab80e821b7))
+* **a11y:** keyboard support for dropdown menu and popover ([6fe3c7c](https://github.com/vilassagar/MyStackBlazor/commit/6fe3c7c60ffe8f5c7c59f8f65361a4ea345e1001))
+* **a11y:** mirror Left and Right in RTL pages, translate the remaining labels ([a139640](https://github.com/vilassagar/MyStackBlazor/commit/a139640b6470e017b407577698ddc8e351041ec8))
+* **a11y:** mirror Left and Right in RTL pages, translate the remaining labels ([155b391](https://github.com/vilassagar/MyStackBlazor/commit/155b391a9071d90743b614f830eca4db04f81300))
+* **a11y:** pausable toasts, working Splitter, keyboard NavigationMenu ([74fdd62](https://github.com/vilassagar/MyStackBlazor/commit/74fdd62ab9bbd7d2ef023ce48bb53dd08e275f09))
+* **a11y:** pausable toasts, working Splitter, keyboard NavigationMenu ([2b2e998](https://github.com/vilassagar/MyStackBlazor/commit/2b2e99849da4a3dada0dd3d478da8c8c005f6668))
+* **a11y:** right-to-left layouts and translatable built-in labels ([3c95f72](https://github.com/vilassagar/MyStackBlazor/commit/3c95f72cb9012d70dd7162c29c3591222ebc2e87))
+* **a11y:** tabs keyboard, tooltip on focus, OTP autofill and alert dialog focus ([d2e3999](https://github.com/vilassagar/MyStackBlazor/commit/d2e3999b06e4115bd1198ff2fad7254469e71aa5))
+* **a11y:** tabs keyboard, tooltip on focus, OTP autofill and alert dialog focus ([10920d5](https://github.com/vilassagar/MyStackBlazor/commit/10920d51f37bdfc1d9fd1a947ea1ae64b442a350))
+* avoid contextual field keyword in validation properties ([8548e93](https://github.com/vilassagar/MyStackBlazor/commit/8548e935979fc1a9b9a032fe28c4eb789ab58def))
+* **carousel:** cascade the carousel so slides register ([149d332](https://github.com/vilassagar/MyStackBlazor/commit/149d3321d455c30c9a8748f8890451fb3ad20f0a))
+* compile on all .NET 10 SDK bands ([a38b412](https://github.com/vilassagar/MyStackBlazor/commit/a38b4128ca39932897213f4927af10b5c3cc6bbf))
+* correct stale Switch unchecked-state test assertion ([2d7531c](https://github.com/vilassagar/MyStackBlazor/commit/2d7531c24d8e8bea7e1faaed3a8732fe2629ea6a))
+* improve numeric form validation and sheet drawer accessibility ([920cb18](https://github.com/vilassagar/MyStackBlazor/commit/920cb184027f1d5308b8af5d68ffce340fb41129))
+* isolate UI state and validate component releases ([0fd691f](https://github.com/vilassagar/MyStackBlazor/commit/0fd691fec2ee9f777d01b59b265a155928c7b1d2))
+
 ## [1.5.0](https://github.com/vilassagar/MyStackBlazor/compare/v1.4.0...v1.5.0) (2026-11-14)
 
 
