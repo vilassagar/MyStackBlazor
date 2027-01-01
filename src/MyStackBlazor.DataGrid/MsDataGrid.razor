@@ -2,6 +2,9 @@
 @using MyStackBlazor.DataGrid.Models
 @using MyStackBlazor.DataGrid.Services
 @typeparam TItem
+@implements IAsyncDisposable
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
 @attribute [CascadingTypeParameter(nameof(TItem))]
 
 <CascadingValue Value="this">
@@ -53,9 +56,10 @@
             @* Saved views *@
             @if (ViewsMenuVisible)
             {
-                <div class="relative">
-                    <button class="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent"
-                            aria-label="Saved views" aria-haspopup="dialog" aria-expanded="@_showViewsMenu"
+                <div class="relative" @onkeydown="e => OnPopupKeyDown(e, _viewsButton)" @onkeydown:stopPropagation="_showViewsMenu">
+                    <button @ref="_viewsButton"
+                            class="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent"
+                            aria-label="Saved views" aria-haspopup="dialog" aria-expanded="@(_showViewsMenu ? "true" : "false")"
                             @onclick="ToggleViewsMenu">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
@@ -65,8 +69,8 @@
                     @if (_showViewsMenu)
                     {
                         <div class="fixed inset-0 z-40" @onclick="() => _showViewsMenu = false"></div>
-                        <div class="absolute right-0 top-full z-50 mt-1 w-64 rounded-md border border-border bg-background shadow-lg"
-                             role="dialog" aria-label="Saved views">
+                        <div class="absolute right-0 top-full z-50 mt-1 w-64 rounded-md border border-border bg-background shadow-lg outline-hidden"
+                             role="dialog" aria-label="Saved views" tabindex="-1">
                             <div class="p-1 max-h-60 overflow-y-auto">
                                 @if (Views is null || Views.Count == 0)
                                 {
@@ -111,9 +115,10 @@
             @* Column chooser *@
             @if (_columns.Count > 0)
             {
-                <div class="relative">
-                    <button class="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent"
-                            aria-expanded="@(_showColumnChooser ? "true" : "false")"
+                <div class="relative" @onkeydown="e => OnPopupKeyDown(e, _columnsButton)" @onkeydown:stopPropagation="_showColumnChooser">
+                    <button @ref="_columnsButton"
+                            class="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent"
+                            aria-haspopup="dialog" aria-expanded="@(_showColumnChooser ? "true" : "false")"
                             @onclick="ToggleColumnChooser">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -124,8 +129,8 @@
                     @if (_showColumnChooser)
                     {
                         <div class="fixed inset-0 z-40" @onclick="() => _showColumnChooser = false"></div>
-                        <div class="absolute right-0 top-full z-50 mt-1 min-w-[11rem] rounded-md border border-border bg-background shadow-lg"
-                             role="dialog" aria-label="Column visibility">
+                        <div class="absolute right-0 top-full z-50 mt-1 min-w-[11rem] rounded-md border border-border bg-background shadow-lg outline-hidden"
+                             role="dialog" aria-label="Column visibility" tabindex="-1">
                             <div class="p-2 space-y-0.5 max-h-72 overflow-y-auto">
                                 @foreach (var col in _columns)
                                 {
@@ -144,9 +149,10 @@
             }
 
             @* Export dropdown *@
-            <div class="relative">
-                <button class="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
-                        aria-label="Export options" disabled="@(_isLoading || Provider is null)"
+            <div class="relative" @onkeydown="e => OnPopupKeyDown(e, _exportButton)" @onkeydown:stopPropagation="_showExportMenu">
+                <button @ref="_exportButton"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
+                        aria-label="Export options" aria-expanded="@(_showExportMenu ? "true" : "false")" disabled="@(_isLoading || Provider is null)"
                         @onclick="ToggleExportMenu">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -160,7 +166,7 @@
                 @if (_showExportMenu)
                 {
                     <div class="fixed inset-0 z-40" @onclick="() => _showExportMenu = false"></div>
-                    <div class="absolute right-0 top-full z-50 mt-1 min-w-[9rem] rounded-md border border-border bg-background shadow-lg py-1">
+                    <div class="absolute right-0 top-full z-50 mt-1 min-w-[9rem] rounded-md border border-border bg-background shadow-lg py-1 outline-hidden" tabindex="-1">
                         <button class="w-full text-left px-4 py-2 text-sm hover:bg-muted"
                                 @onclick="ExportExcel">Excel (.xlsx)</button>
                         <button class="w-full text-left px-4 py-2 text-sm hover:bg-muted"
@@ -204,9 +210,12 @@
 
     @* Only rows may live in role="grid", so the toolbar and pager stay outside it. The summary row
        is drawn below the pager and joins the grid through aria-owns. *@
-    <div role="grid"
+    <div @ref="_gridRef"
+         role="grid"
          aria-label="@(AriaLabel ?? "Data Grid")"
-         aria-rowcount="@_totalCount"
+         aria-rowcount="@(RowTotal + HeaderRows)"
+         data-virtual="@(IsVirtual ? "" : null)"
+         data-rows="@RowTotal"
          aria-busy="@(_isLoading ? "true" : null)"
          aria-owns="@(HasSummary ? _summaryId : null)">
 
@@ -215,7 +224,7 @@
     @* ── Filter row ───────────────────────────────────────────────────────── *@
     @if (ShowFilterRow && VisibleColumns.Any(c => c.Filterable))
     {
-        <div class="ms-datagrid__filters grid border-b border-border bg-background" role="row"
+        <div class="ms-datagrid__filters grid border-b border-border bg-background" role="row" aria-rowindex="1"
              style="grid-template-columns: @_columnTemplate">
             @if (DetailTemplate is not null)
             {
@@ -248,8 +257,8 @@
 
     @* ── Body (header row is the first child so it can stick to the top of this scroll container) ─────────────────────────────────────────────────── *@
     <div class="ms-datagrid__body relative"
-         style="@(Pageable || _activeGroups.Count > 0 ? "" : $"height:{BodyHeight};overflow-y:auto;")">
-    <div class="ms-datagrid__header grid bg-muted/40 border-b border-border" role="row"
+         style="@(!IsVirtual ? "" : $"height:{BodyHeight};overflow-y:auto;")">
+    <div class="ms-datagrid__header grid bg-muted/40 border-b border-border" role="row" aria-rowindex="@HeaderRows"
          style="grid-template-columns: @_columnTemplate; position:sticky; top:0; z-index:3;">
         @if (DetailTemplate is not null)
         {
@@ -266,14 +275,22 @@
         {
             var sortDir = GetSortState(col.Field);
             var sortOrd = GetSortOrder(col.Field);
-            var hasMenuFilter = _menuFilters.TryGetValue(col.Field, out var mfc) && !string.IsNullOrEmpty(mfc.Value);
+            var hasMenuFilter = _menuFilters.TryGetValue(col.Field, out var mfc) && (!string.IsNullOrEmpty(mfc.Value) || IsNullOp(mfc.OperatorKey));
             <div class="relative flex items-center px-4 py-3 text-sm font-semibold text-foreground @(col.Sortable ? "cursor-pointer select-none hover:bg-muted/60" : "")"
                  role="columnheader"
                  aria-sort="@GetAriaSortValue(sortDir)"
                  title="@col.Tooltip"
                  style="@GetFrozenStyle(col)"
                  @onclick="e => OnSortClicked(col, e)">
-                <span class="flex-1 truncate">@col.Title</span>
+                @if (col.Sortable)
+                {
+                    @* No handler of its own: its click, from a pointer or the keyboard, bubbles to the header. *@
+                    <button type="button" class="min-w-0 flex-1 truncate text-start">@col.Title</button>
+                }
+                else
+                {
+                    <span class="flex-1 truncate">@col.Title</span>
+                }
 
                 @* Sort indicator *@
                 @if (col.Sortable)
@@ -314,7 +331,9 @@
                 @if (col.Filterable)
                 {
                     var filterCol = col;
-                    <button class="ml-1 @(hasMenuFilter ? "text-primary" : "opacity-40 hover:opacity-100")"
+                    <button @ref="_filterButtons[filterCol.Field]"
+                            class="ml-1 @(hasMenuFilter ? "text-primary" : "opacity-40 hover:opacity-100")"
+                            aria-haspopup="dialog" aria-expanded="@(_filterMenuField == filterCol.Field ? "true" : "false")"
                             title="Filter @col.Title"
                             aria-label="Filter @col.Title"
                             @onclick:stopPropagation="true"
@@ -326,9 +345,12 @@
                     @if (_filterMenuField == col.Field)
                     {
                         var fmf = col.Field;
-                        <div class="fixed inset-0 z-40" @onclick="CloseFilterMenu"></div>
-                        <div class="absolute top-full left-0 z-50 w-64 rounded-md border border-border bg-background shadow-xl"
-                             role="dialog" aria-label="@($"Filter {col.Title}")">
+                        @* Clicks in here must not reach the header, which would sort the column. *@
+                        <div class="fixed inset-0 z-40" @onclick="CloseFilterMenu" @onclick:stopPropagation="true"></div>
+                        <div class="absolute top-full left-0 z-50 w-64 rounded-md border border-border bg-background shadow-xl outline-hidden"
+                             role="dialog" aria-label="@($"Filter {col.Title}")" tabindex="-1"
+                             @onclick:stopPropagation="true"
+                             @onkeydown="e => OnPopupKeyDown(e, _filterButtons[fmf])" @onkeydown:stopPropagation="true">
                             @if (col.Sortable)
                             {
                                 <div class="border-b border-border p-1 space-y-0.5">
@@ -355,6 +377,7 @@
                                     var curFilter = _menuFilters.TryGetValue(col.Field, out var ef) ? ef : new MenuFilter();
                                 }
                                 <select class="w-full rounded border border-input bg-background px-2 py-1 text-xs"
+                                        aria-label="@Labels.ShowRowsWhereText"
                                         value="@curFilter.OperatorKey"
                                         @onchange="e => OnMenuFilterOpChange(fmf, e)">
                                     @foreach (var op in GetFilterOps(col))
@@ -367,6 +390,7 @@
                                     <input class="w-full rounded border border-input bg-background px-2 py-1 text-xs"
                                            type="@MenuInputType(col)"
                                            placeholder="Value…"
+                                           aria-label="@($"{col.Title} value")"
                                            value="@curFilter.Value"
                                            @oninput="e => SetMenuFilterVal(fmf, e.Value?.ToString())" />
                                 }
@@ -392,24 +416,20 @@
 
         @if (Provider is not null)
         {
-            @if (Pageable || _activeGroups.Count > 0)
+            @if (_activeGroups.Count > 0 && IsVirtual)
+            {
+                @* Many grouped rows: only draw the ones in view. *@
+                <Virtualize Items="@_displayRows" ItemSize="@RowHeight" OverscanCount="@OverscanCount" Context="dr">
+                    @RenderDisplayRow(dr)
+                </Virtualize>
+            }
+            else if (Pageable || _activeGroups.Count > 0)
             {
                 @if (_displayRows.Count > 0)
                 {
                     @foreach (var dr in _displayRows)
                     {
-                        @if (dr.IsGroup)
-                        {
-                            @RenderGroupHeader(dr.Group!)
-                        }
-                        else
-                        {
-                            @RenderDataRow(dr.Data!)
-                            @if (DetailTemplate is not null && IsExpanded(dr.Data!))
-                            {
-                                @RenderDetailRow(dr.Data!)
-                            }
-                        }
+                        @RenderDisplayRow(dr)
                     }
                 }
                 else if (!_isLoading)
@@ -425,15 +445,11 @@
                             Context="row"
                             @ref="_virtualizeRef">
                     <ItemContent>
-                        @RenderDataRow(row)
-                        @if (DetailTemplate is not null && IsExpanded(row))
-                        {
-                            @RenderDetailRow(row)
-                        }
+                        @RenderDisplayRow(row)
                     </ItemContent>
                     <Placeholder>
                         <div class="grid animate-pulse border-b border-border/50"
-                             style="grid-template-columns: @_columnTemplate; height: @(RowHeight)px; align-items:center; padding:0 1rem;">
+                             style="grid-template-columns: @_columnTemplate; height: @(Css(RowHeight))px; align-items:center; padding:0 1rem;">
                             @foreach (var _ in VisibleColumns)
                             {
                                 <div class="h-4 rounded bg-muted mx-1"></div>
@@ -469,6 +485,10 @@
                 else
                 {
                     @($"{_totalCount:N0} {(_totalCount == 1 ? "row" : "rows")}")
+                }
+                @if (_activeGroups.Count > 0 && _allItems.Count < _totalCount)
+                {
+                    <span class="ms-2">@string.Format(Labels.GroupsLimitedText, _allItems.Count.ToString("N0"))</span>
                 }
             }
         </span>
@@ -592,9 +612,11 @@
     {
         public TItem? Data { get; init; }
         public GroupHeader? Group { get; init; }
+        /// <summary>Position among all rows, not just the ones on screen.</summary>
+        public int Index { get; init; }
         public bool IsGroup => Group is not null;
-        public static DisplayItem FromData(TItem d) => new() { Data = d };
-        public static DisplayItem FromGroup(GroupHeader g) => new() { Group = g };
+        public static DisplayItem FromData(TItem d, int index) => new() { Data = d, Index = index };
+        public static DisplayItem FromGroup(GroupHeader g, int index) => new() { Group = g, Index = index };
     }
 
     private sealed class MenuFilter
@@ -612,9 +634,22 @@
     private int _totalCount;
     private bool _isLoading;
     private bool _hasData;
-    private Virtualize<TItem>? _virtualizeRef;
+    private Virtualize<DisplayItem>? _virtualizeRef;
     private bool _showColumnChooser;
     private bool _showExportMenu;
+    private ElementReference _gridRef;
+    private ElementReference _viewsButton;
+    private ElementReference _columnsButton;
+    private ElementReference _exportButton;
+    private readonly Dictionary<string, ElementReference> _filterButtons = [];
+    private IJSObjectReference? _module;
+    private string? _focusCell;
+    private bool _rendered;
+    private bool _disposed;
+    private CancellationTokenSource? _pageLoad;
+    private CancellationTokenSource? _summaryLoad;
+    private IGridDataProvider<TItem>? _lastDataProvider;
+    private IReadOnlyList<TItem>? _lastSelectedItems;
     private readonly HashSet<TItem> _selectedItems = [];
     private bool _allSelected;
     private int _currentPage;
@@ -643,8 +678,23 @@
     private readonly List<DisplayItem> _displayRows = [];
     private List<TItem> _allItems = [];
 
+    /// <summary>A <see cref="DataProvider"/> is asked for at most this many rows when grouping.</summary>
+    private const int MaxGroupedRows = 10_000;
+    /// <summary>Grouped rows above this count are virtualized.</summary>
+    private const int VirtualizeGroupsAbove = 200;
+
+    // Rows drawn in a scrolling body, a screenful at a time. Expanded details vary in height, so they turn it off for groups.
+    private bool IsVirtual => _activeGroups.Count > 0
+        ? _displayRows.Count > VirtualizeGroupsAbove && DetailTemplate is null
+        : !Pageable;
+    private int RowTotal => _activeGroups.Count > 0 ? _displayRows.Count : _totalCount;
+    private int HeaderRows => ShowFilterRow && VisibleColumns.Any(c => c.Filterable) ? 2 : 1;
+    private static string Css(float value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
     // Grouping
     private readonly List<string> _activeGroups = [];
+    private readonly HashSet<object> _collapsedGroups = [];
+    private static readonly object BlankGroup = new();
 
     // Filter menu
     private string? _filterMenuField;
@@ -762,7 +812,7 @@
     {
         if (!string.IsNullOrWhiteSpace(width) &&
             width.EndsWith("px", StringComparison.OrdinalIgnoreCase) &&
-            double.TryParse(width.AsSpan(0, width.Length - 2), out var px))
+            double.TryParse(width.AsSpan(0, width.Length - 2), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var px))
             return px;
         return DefaultFrozenColumnPx;
     }
@@ -799,12 +849,19 @@
     private async Task RefreshSummaryDataAsync()
     {
         if (Provider is null) { _summaryItems = []; return; }
-        var result = await Provider.GetDataAsync(new GridRequest(
-            new PageDescriptor(0, int.MaxValue),
-            _state.Sort, _state.Filters, _state.SearchTerm));
-        _summaryItems = result.Items.ToList();
-        StateHasChanged();
+        var ct = Restart(ref _summaryLoad);
+        try
+        {
+            var result = await Provider.GetDataAsync(AllRowsRequest(), ct);
+            if (ct.IsCancellationRequested) return;
+            _summaryItems = result.Items.ToList();
+            StateHasChanged();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }
+
+    private GridRequest AllRowsRequest() =>
+        new(new PageDescriptor(0, int.MaxValue), _state.Sort, _state.Filters, _state.SearchTerm);
 
     // ── Column registration ───────────────────────────────────────────────
     internal void RegisterColumn(MsDataGridColumn<TItem> col)
@@ -822,7 +879,18 @@
     }
 
     // ── Render helpers ────────────────────────────────────────────────────
-    private RenderFragment RenderGroupHeader(GroupHeader hdr) => __b =>
+    private RenderFragment RenderDisplayRow(DisplayItem dr) => __b =>
+    {
+        if (dr.IsGroup)
+        {
+            __b.AddContent(0, RenderGroupHeader(dr.Group!, dr.Index));
+            return;
+        }
+        __b.AddContent(1, RenderDataRow(dr.Data!, dr.Index));
+        if (DetailTemplate is not null && IsExpanded(dr.Data!)) __b.AddContent(2, RenderDetailRow(dr.Data!));
+    };
+
+    private RenderFragment RenderGroupHeader(GroupHeader hdr, int index) => __b =>
     {
         __b.OpenElement(0, "div");
         __b.AddAttribute(1, "class",
@@ -831,27 +899,41 @@
         __b.AddAttribute(3, "onclick",
             EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.MouseEventArgs>(
                 this, _ => ToggleGroupCollapse(hdr)));
-        __b.OpenElement(4, "span");
-        __b.AddAttribute(5, "class", "text-xs opacity-60");
-        __b.AddContent(6, hdr.Collapsed ? "▶" : "▼");
+        __b.AddAttribute(4, "aria-rowindex", index + 1 + HeaderRows);
+        if (IsVirtual) __b.AddAttribute(5, "style", $"min-height:{Css(RowHeight)}px");
+        // The keyboard uses this button. Its click bubbles to the row.
+        __b.OpenElement(6, "div");
+        __b.AddAttribute(7, "role", "gridcell");
+        __b.AddAttribute(8, "class", "flex w-full items-center gap-2");
+        __b.OpenElement(9, "button");
+        __b.AddAttribute(10, "type", "button");
+        __b.AddAttribute(11, "class", "flex items-center gap-2 text-start");
+        __b.AddAttribute(12, "aria-expanded", hdr.Collapsed ? "false" : "true");
+        __b.OpenElement(13, "span");
+        __b.AddAttribute(14, "class", "text-xs opacity-60");
+        __b.AddAttribute(15, "aria-hidden", "true");
+        __b.AddContent(16, hdr.Collapsed ? "▶" : "▼");
         __b.CloseElement();
-        __b.OpenElement(7, "span");
-        __b.AddAttribute(8, "class", "text-muted-foreground text-xs");
-        __b.AddContent(9, hdr.ColumnTitle + ": ");
+        __b.OpenElement(17, "span");
+        __b.AddAttribute(18, "class", "text-muted-foreground text-xs");
+        __b.AddContent(19, hdr.ColumnTitle + ": ");
         __b.CloseElement();
-        __b.OpenElement(10, "span");
-        __b.AddContent(11, hdr.Value?.ToString() ?? "(blank)");
+        __b.OpenElement(20, "span");
+        __b.AddContent(21, hdr.Value?.ToString() ?? "(blank)");
         __b.CloseElement();
-        __b.OpenElement(12, "span");
-        __b.AddAttribute(13, "class", "ml-auto text-xs text-muted-foreground");
-        __b.AddContent(14, $"{hdr.Count} {(hdr.Count == 1 ? "item" : "items")}");
+        __b.CloseElement(); // button
+        __b.OpenElement(22, "span");
+        __b.AddAttribute(23, "class", "ml-auto text-xs text-muted-foreground");
+        __b.AddContent(24, $"{hdr.Count} {(hdr.Count == 1 ? "item" : "items")}");
         __b.CloseElement();
+        __b.CloseElement(); // gridcell
         __b.CloseElement();
     };
 
-    private RenderFragment RenderDataRow(TItem row) => __b =>
+    private RenderFragment RenderDataRow(TItem row, int index) => __b =>
     {
-        var isEditing = IsRowEditing(row);
+        // Batch mode shows every editable cell as an input.
+        var isEditing = EditMode == EditMode.Batch || IsRowEditing(row);
         var isSelected = IsSelected(row);
         var clickable = OnRowClick.HasDelegate || SelectedItemChanged.HasDelegate
                         || SelectionMode != SelectionMode.None;
@@ -864,13 +946,15 @@
         __b.AddAttribute(2, "role", "row");
         __b.AddAttribute(3, "tabindex", "0");
         __b.AddAttribute(4, "style",
-            $"grid-template-columns:{_columnTemplate};min-height:{RowHeight}px");
+            $"grid-template-columns:{_columnTemplate};min-height:{Css(RowHeight)}px");
         __b.AddAttribute(5, "onclick",
             EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.MouseEventArgs>(
                 this, _ => HandleRowClick(row)));
         __b.AddAttribute(6, "onkeydown",
             EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.KeyboardEventArgs>(
                 this, e => OnRowKeyDown(e, row)));
+        __b.AddAttribute(7, "aria-rowindex", index + 1 + HeaderRows);
+        __b.AddAttribute(8, "data-row", index);
         int seq = 10;
 
         // Expand/collapse chevron (Detail View)
@@ -880,6 +964,7 @@
             __b.OpenElement(seq++, "div");
             __b.AddAttribute(seq++, "class", "flex items-center justify-center px-3");
             __b.AddAttribute(seq++, "role", "gridcell");
+            __b.AddAttribute(seq++, "onkeydown", CellKeyDown);
             __b.OpenElement(seq++, "button");
             __b.AddAttribute(seq++, "type", "button");
             __b.AddAttribute(seq++, "class", "text-xs opacity-60 hover:opacity-100");
@@ -900,6 +985,7 @@
             __b.OpenElement(seq++, "div");
             __b.AddAttribute(seq++, "class", "flex items-center justify-center px-3");
             __b.AddAttribute(seq++, "role", "gridcell");
+            __b.AddAttribute(seq++, "onkeydown", CellKeyDown);
             __b.OpenElement(seq++, "input");
             __b.AddAttribute(seq++, "type", "checkbox");
             __b.AddAttribute(seq++, "aria-label", Labels.SelectRowText);
@@ -927,6 +1013,8 @@
             if (!string.IsNullOrEmpty(combinedStyle))
                 __b.AddAttribute(seq++, "style", combinedStyle);
             __b.AddAttribute(seq++, "role", "gridcell");
+            __b.AddAttribute(seq++, "onkeydown", CellKeyDown);
+            var cellKey = $"{index}:{col.Field}";
 
             var isCellEditMode = EditMode == EditMode.Cell && col.Editable;
             var isThisCellEditing = isCellEditMode
@@ -943,6 +1031,7 @@
                     "w-full rounded border border-input bg-background px-2 py-1 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring");
                 __b.AddAttribute(seq++, "type", MenuInputType(col));
                 __b.AddAttribute(seq++, "value", editVal);
+                __b.AddAttribute(seq++, "aria-label", col.Title);
                 __b.AddAttribute(seq++, "oninput",
                     EventCallback.Factory.Create<ChangeEventArgs>(this,
                         e => SetEditValue(row, col.Field, e.Value?.ToString() ?? "")));
@@ -957,6 +1046,8 @@
                     "w-full rounded border border-input bg-background px-2 py-1 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring");
                 __b.AddAttribute(seq++, "type", MenuInputType(col));
                 __b.AddAttribute(seq++, "value", _cellEditValue);
+                __b.AddAttribute(seq++, "aria-label", col.Title);
+                __b.AddAttribute(seq++, "data-cell", cellKey);
                 __b.AddAttribute(seq++, "oninput",
                     EventCallback.Factory.Create<ChangeEventArgs>(this,
                         e => _cellEditValue = e.Value?.ToString() ?? ""));
@@ -967,9 +1058,13 @@
                     EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.KeyboardEventArgs>(
                         this, async e =>
                         {
+                            if (e.Key is not ("Enter" or "Escape")) return;
+                            _focusCell = cellKey;
                             if (e.Key == "Enter") await CommitCellEdit(row, col);
-                            else if (e.Key == "Escape") CancelCellEdit();
+                            else CancelCellEdit();
                         }));
+                // Escape ends the edit here. It must not also close a dialog around the grid.
+                __b.AddEventStopPropagationAttribute(seq++, "onkeydown", true);
                 __b.AddEventStopPropagationAttribute(seq++, "onclick", true);
                 __b.CloseElement();
             }
@@ -981,9 +1076,15 @@
                 __b.OpenElement(seq++, "span");
                 __b.AddAttribute(seq++, "class", "cursor-text hover:underline underline-offset-2");
                 __b.AddAttribute(seq++, "title", "Click to edit");
+                __b.AddAttribute(seq++, "role", "button");
+                __b.AddAttribute(seq++, "tabindex", "0");
+                __b.AddAttribute(seq++, "data-cell", cellKey);
+                __b.AddAttribute(seq++, "onkeydown",
+                    EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.KeyboardEventArgs>(
+                        this, e => { if (e.Key is "Enter" or " " or "F2") StartCellEdit(capturedRow, capturedCol.Field, cellKey); }));
                 __b.AddAttribute(seq++, "onclick",
                     EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.MouseEventArgs>(
-                        this, _ => StartCellEdit(capturedRow, capturedCol.Field)));
+                        this, _ => StartCellEdit(capturedRow, capturedCol.Field, cellKey)));
                 __b.AddEventStopPropagationAttribute(seq++, "onclick", true);
                 if (capturedCol.CellTemplate is not null)
                     __b.AddContent(seq++, capturedCol.CellTemplate(row));
@@ -1008,6 +1109,7 @@
             __b.OpenElement(seq++, "div");
             __b.AddAttribute(seq++, "class", "flex items-center gap-1.5 px-3 py-2");
             __b.AddAttribute(seq++, "role", "gridcell");
+            __b.AddAttribute(seq++, "onkeydown", CellKeyDown);
 
             if (isEditing && EditMode == EditMode.Row)
             {
@@ -1135,29 +1237,47 @@
             ? _selectedItems.Contains(row)
             : EqualityComparer<TItem>.Default.Equals(row, SelectedItem);
 
-    private void ToggleItemSelection(TItem row)
+    private Task ToggleItemSelection(TItem row)
     {
         if (!_selectedItems.Remove(row)) _selectedItems.Add(row);
+        return SelectionChangedAsync();
+    }
+
+    private async Task ToggleSelectAll(ChangeEventArgs e)
+    {
+        var select = (bool)(e.Value ?? false);
+        if (Pageable || _activeGroups.Count > 0)
+        {
+            // This page only, or every grouped row. Rows selected on other pages stay as they are.
+            foreach (var row in _allItems)
+                if (select) _selectedItems.Add(row);
+                else _selectedItems.Remove(row);
+        }
+        else if (select && Provider is not null)
+        {
+            // A virtualized grid holds only the rows in view, so ask for all the matching ones.
+            _selectedItems.UnionWith((await Provider.GetDataAsync(AllRowsRequest())).Items);
+        }
+        else
+        {
+            _selectedItems.Clear();
+        }
+        await SelectionChangedAsync();
+    }
+
+    private async Task SelectionChangedAsync()
+    {
         SyncAllSelectedState();
-        _ = SelectedItemsChanged.InvokeAsync([.. _selectedItems]);
+        IReadOnlyList<TItem> selected = [.. _selectedItems];
+        _lastSelectedItems = selected;
+        await SelectedItemsChanged.InvokeAsync(selected);
         StateHasChanged();
     }
 
-    private void ToggleSelectAll(ChangeEventArgs e)
-    {
-        _allSelected = (bool)(e.Value ?? false);
-        var dataRows = _displayRows.Where(r => !r.IsGroup).Select(r => r.Data!);
-        if (_allSelected) foreach (var row in dataRows) _selectedItems.Add(row);
-        else _selectedItems.Clear();
-        _ = SelectedItemsChanged.InvokeAsync([.. _selectedItems]);
-        StateHasChanged();
-    }
-
-    private void SyncAllSelectedState()
-    {
-        var dataRows = _displayRows.Where(r => !r.IsGroup).Select(r => r.Data!).ToList();
-        _allSelected = dataRows.Count > 0 && dataRows.All(r => _selectedItems.Contains(r));
-    }
+    private void SyncAllSelectedState() =>
+        _allSelected = Pageable || _activeGroups.Count > 0
+            ? _allItems.Count > 0 && _allItems.All(_selectedItems.Contains)
+            : _totalCount > 0 && _selectedItems.Count >= _totalCount;
 
     // ── Column visibility ─────────────────────────────────────────────────
     private void ToggleColumnChooser() { _showColumnChooser = !_showColumnChooser; _showExportMenu = false; _showViewsMenu = false; }
@@ -1230,6 +1350,15 @@
     }
 
     // ── Filter menu ───────────────────────────────────────────────────────
+    private async Task OnPopupKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e, ElementReference button)
+    {
+        if (e.Key != "Escape") return;
+        _showViewsMenu = _showColumnChooser = _showExportMenu = false;
+        _filterMenuField = null;
+        try { await button.FocusAsync(); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException) { /* The button is gone. */ }
+    }
+
     private void OpenFilterMenu(MsDataGridColumn<TItem> col)
     {
         if (_filterMenuField == col.Field)
@@ -1309,7 +1438,7 @@
             var op = mf.OperatorKey switch
             {
                 "contains"    => FilterOperator.Contains,
-                "notcontains" => FilterOperator.NotEquals,
+                "notcontains" => FilterOperator.NotContains,
                 "equals"      => FilterOperator.Equals,
                 "notequals"   => FilterOperator.NotEquals,
                 "startswith"  => FilterOperator.StartsWith,
@@ -1331,16 +1460,17 @@
     {
         if (_activeGroups.Contains(field)) _activeGroups.Remove(field);
         else _activeGroups.Add(field);
+        _collapsedGroups.Clear();
         _currentPage = 0;
         RefreshData();
     }
 
-    private void RemoveGroup(string field) { _activeGroups.Remove(field); RefreshData(); }
-    private void ClearGroups() { _activeGroups.Clear(); RefreshData(); }
+    private void RemoveGroup(string field) { _activeGroups.Remove(field); _collapsedGroups.Clear(); RefreshData(); }
+    private void ClearGroups() { _activeGroups.Clear(); _collapsedGroups.Clear(); RefreshData(); }
 
     private void ToggleGroupCollapse(GroupHeader hdr)
     {
-        hdr.Collapsed = !hdr.Collapsed;
+        if (!_collapsedGroups.Remove(hdr.Value ?? BlankGroup)) _collapsedGroups.Add(hdr.Value ?? BlankGroup);
         RebuildGroupDisplay();
         StateHasChanged();
     }
@@ -1350,14 +1480,15 @@
         _displayRows.Clear();
         if (_activeGroups.Count == 0)
         {
-            foreach (var item in _allItems) _displayRows.Add(DisplayItem.FromData(item));
+            foreach (var item in _allItems) _displayRows.Add(DisplayItem.FromData(item, _displayRows.Count));
             return;
         }
 
         var groupField = _activeGroups[0];
-        var colTitle = _columns.FirstOrDefault(c => c.Field == groupField)?.Title ?? groupField;
+        var column = _columns.FirstOrDefault(c => c.Field == groupField);
+        var colTitle = column?.Title ?? groupField;
         var grouped = _allItems
-            .GroupBy(item => _columns.FirstOrDefault(c => c.Field == groupField)?.GetValue(item))
+            .GroupBy(item => column?.GetValue(item))
             .OrderBy(g => g.Key, InMemoryGridDataProvider<TItem>.ValueComparer.Instance);
 
         foreach (var g in grouped)
@@ -1367,11 +1498,12 @@
                 Field = groupField,
                 ColumnTitle = colTitle,
                 Value = g.Key,
-                Count = g.Count()
+                Count = g.Count(),
+                Collapsed = _collapsedGroups.Contains(g.Key ?? BlankGroup)
             };
-            _displayRows.Add(DisplayItem.FromGroup(hdr));
+            _displayRows.Add(DisplayItem.FromGroup(hdr, _displayRows.Count));
             if (!hdr.Collapsed)
-                foreach (var item in g) _displayRows.Add(DisplayItem.FromData(item));
+                foreach (var item in g) _displayRows.Add(DisplayItem.FromData(item, _displayRows.Count));
         }
     }
 
@@ -1422,8 +1554,9 @@
 
     private void CancelRowEdit() { _editingRow = default; _rowEditBuffer.Clear(); StateHasChanged(); }
 
-    private void StartCellEdit(TItem row, string field)
+    private void StartCellEdit(TItem row, string field, string cellKey)
     {
+        _focusCell = cellKey;
         var col = _columns.FirstOrDefault(c => c.Field == field);
         _editingRow = row;
         _editingCellField = field;
@@ -1433,6 +1566,8 @@
 
     private async Task CommitCellEdit(TItem row, MsDataGridColumn<TItem> col)
     {
+        // Enter and Escape remove the input, which then also loses focus. Only the first event counts.
+        if (_editingCellField != col.Field || !IsRowEditing(row)) return;
         col.SetValue(row, _cellEditValue);
         _editingRow = default;
         _editingCellField = null;
@@ -1460,7 +1595,7 @@
     {
         if (NewRowFactory is null) return;
         var newItem = NewRowFactory();
-        _displayRows.Insert(0, DisplayItem.FromData(newItem));
+        _displayRows.Insert(0, DisplayItem.FromData(newItem, _displayRows.FirstOrDefault()?.Index ?? 0));
         _totalCount++;
         await OnRowAdded.InvokeAsync(newItem);
         StartRowEdit(newItem);
@@ -1470,47 +1605,90 @@
     private async Task HandleRowClick(TItem row)
     {
         if (EditMode == EditMode.Cell) return;
-        if (SelectionMode == SelectionMode.Multiple) { ToggleItemSelection(row); return; }
+        if (SelectionMode == SelectionMode.Multiple) { await ToggleItemSelection(row); return; }
         SelectedItem = row;
         await SelectedItemChanged.InvokeAsync(row);
         await OnRowClick.InvokeAsync(row);
         StateHasChanged();
     }
 
-    private void OnRowKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e, TItem row)
+    // Keys pressed in a cell's own control bubble up to the row, which must leave them alone: otherwise Space on the
+    // checkbox would toggle the row twice, and typing a space in an editor would select it. The cell hears the key
+    // first and marks it, without a render in between: that would replace the row's handler before it runs.
+    private bool _keyFromCell;
+    private EventCallback<Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> CellKeyDown =>
+        new(NoRender.Instance, (Action)(() => _keyFromCell = true));
+
+    private sealed class NoRender : IHandleEvent
     {
-        if (e.Key is "Enter" or " ") _ = HandleRowClick(row);
+        public static readonly NoRender Instance = new();
+        public Task HandleEventAsync(EventCallbackWorkItem item, object? arg) => item.InvokeAsync(arg);
+    }
+
+    private Task OnRowKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e, TItem row)
+    {
+        var fromCell = _keyFromCell;
+        _keyFromCell = false;
+        return !fromCell && e.Key is "Enter" or " " ? HandleRowClick(row) : Task.CompletedTask;
     }
 
     // ── Data loading ──────────────────────────────────────────────────────
-    private void RefreshData()
+    private static CancellationToken Restart(ref CancellationTokenSource? source)
     {
-        if (Pageable || _activeGroups.Count > 0) _ = LoadPageAsync();
-        else _ = _virtualizeRef?.RefreshDataAsync();
-        if (HasSummaryColumns) _ = RefreshSummaryDataAsync();
+        source?.Cancel();
+        source?.Dispose();
+        source = new CancellationTokenSource();
+        return source.Token;
     }
 
-    private async ValueTask<ItemsProviderResult<TItem>> LoadServerRowsAsync(ItemsProviderRequest request)
+    // For callers that can't await. A failing provider still reaches the nearest error boundary.
+    private async void RefreshData()
+    {
+        try { await RefreshDataAsync(); }
+        catch (Exception ex) when (!_disposed) { await DispatchExceptionAsync(ex); }
+        catch (Exception) { /* The grid is gone, and so is whoever wanted the data. */ }
+    }
+
+    private async Task RefreshDataAsync()
+    {
+        _itemsProvider?.Invalidate();
+        var rows = Pageable || _activeGroups.Count > 0
+            ? LoadPageAsync()
+            : _virtualizeRef?.RefreshDataAsync() ?? Task.CompletedTask;
+        await Task.WhenAll(rows, HasSummaryColumns ? RefreshSummaryDataAsync() : Task.CompletedTask);
+        StateHasChanged();
+    }
+
+    private async ValueTask<ItemsProviderResult<DisplayItem>> LoadServerRowsAsync(ItemsProviderRequest request)
     {
         if (Provider is null) return new([], 0);
+        var ct = request.CancellationToken;
         _isLoading = true;
         StateHasChanged();
         try
         {
             var result = await Provider.GetDataAsync(new GridRequest(
                 new PageDescriptor(request.StartIndex, request.Count),
-                _state.Sort, _state.Filters, _state.SearchTerm), request.CancellationToken);
+                _state.Sort, _state.Filters, _state.SearchTerm), ct);
+
+            // A newer request took over. Providers that ignore the token still end up here.
+            if (ct.IsCancellationRequested) return new([], _totalCount);
 
             _totalCount = result.TotalCount;
             _hasData = true;
             _isLoading = false;
+            SyncAllSelectedState();
             StateHasChanged();
-            return new(result.Items, result.TotalCount);
+            return new(result.Items.Select((item, i) => DisplayItem.FromData(item, request.StartIndex + i)).ToList(), result.TotalCount);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return new([], _totalCount);
+        }
+        catch
         {
             _isLoading = false;
-            return new([], _totalCount);
+            throw;
         }
     }
 
@@ -1529,12 +1707,23 @@
         {
             _itemsProvider ??= new InMemoryGridDataProvider<TItem>(
                 () => Items ?? [],
-                field => _columns.FirstOrDefault(c => c.Field == field)?.ValueSelector);
-            if (_lastItems is not null && !ReferenceEquals(Items, _lastItems)) needsRefresh = true;
+                field => _columns.FirstOrDefault(c => c.Field == field)?.ValueSelector) { CacheView = true };
         }
+        // Also covers rows or a provider that arrive after the first render.
+        if (DataProvider is null && !ReferenceEquals(Items, _lastItems)) needsRefresh = true;
+        if (!ReferenceEquals(DataProvider, _lastDataProvider)) needsRefresh = true;
         _lastItems = Items;
+        _lastDataProvider = DataProvider;
 
-        if (needsRefresh && _hasData)
+        if (!ReferenceEquals(SelectedItems, _lastSelectedItems))
+        {
+            _lastSelectedItems = SelectedItems;
+            _selectedItems.Clear();
+            _selectedItems.UnionWith(SelectedItems ?? []);
+            SyncAllSelectedState();
+        }
+
+        if (needsRefresh && _rendered && Provider is not null)
         {
             _currentPage = 0;
             RefreshData();
@@ -1543,45 +1732,94 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && (Pageable || _activeGroups.Count > 0) && Provider is not null && !_hasData)
-            await LoadPageAsync();
-        if (firstRender && HasSummaryColumns && Provider is not null)
-            await RefreshSummaryDataAsync();
+        if (firstRender)
+        {
+            _rendered = true;
+            try
+            {
+                _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/MyStackBlazor.DataGrid/js/datagrid.js");
+                if (_module is not null) await _module.InvokeVoidAsync("attach", _gridRef);
+            }
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException) { /* No keyboard movement between rows. */ }
+
+            if ((Pageable || _activeGroups.Count > 0) && Provider is not null && !_hasData) await LoadPageAsync();
+            if (HasSummaryColumns && Provider is not null && _summaryLoad is null) await RefreshSummaryDataAsync();
+        }
+
+        if (_focusCell is { } cell)
+        {
+            _focusCell = null;
+            try { if (_module is not null) await _module.InvokeVoidAsync("focusCell", _gridRef, cell); }
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException) { }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        _pageLoad?.Cancel();
+        _pageLoad?.Dispose();
+        _summaryLoad?.Cancel();
+        _summaryLoad?.Dispose();
+        try
+        {
+            if (_module is not null)
+            {
+                await _module.InvokeVoidAsync("detach", _gridRef);
+                await _module.DisposeAsync();
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException) { }
     }
 
     private async Task LoadPageAsync()
     {
         if (Provider is null) return;
+        // Cancels the previous load, whose answer could otherwise arrive late and replace this one.
+        var ct = Restart(ref _pageLoad);
         _hasData = true;
         _isLoading = true;
         StateHasChanged();
         try
         {
-            if (_activeGroups.Count > 0)
+            var grouped = _activeGroups.Count > 0;
+            var page = grouped
+                ? new PageDescriptor(0, DataProvider is null ? int.MaxValue : MaxGroupedRows)
+                : new PageDescriptor(_currentPage * _pageSize, _pageSize);
+            var result = await Provider.GetDataAsync(new GridRequest(page, _state.Sort, _state.Filters, _state.SearchTerm), ct);
+            if (ct.IsCancellationRequested) return;
+
+            _totalCount = result.TotalCount;
+            _lastPage = _totalCount > 0 ? (_totalCount - 1) / _pageSize : 0;
+            if (!grouped && _currentPage > _lastPage)
             {
-                var result = await Provider.GetDataAsync(new GridRequest(
-                    new PageDescriptor(0, 10_000),
-                    _state.Sort, _state.Filters, _state.SearchTerm));
-                _allItems = result.Items.ToList();
-                _totalCount = result.TotalCount;
+                // Rows were removed since the last load and this page no longer exists.
+                _currentPage = _lastPage;
+                await LoadPageAsync();
+                return;
+            }
+
+            _allItems = result.Items.ToList();
+            if (grouped)
+            {
                 RebuildGroupDisplay();
             }
             else
             {
-                var result = await Provider.GetDataAsync(new GridRequest(
-                    new PageDescriptor(_currentPage * _pageSize, _pageSize),
-                    _state.Sort, _state.Filters, _state.SearchTerm));
-                _totalCount = result.TotalCount;
-                _lastPage = _totalCount > 0 ? (_totalCount - 1) / _pageSize : 0;
                 _displayRows.Clear();
-                foreach (var item in result.Items) _displayRows.Add(DisplayItem.FromData(item));
-                SyncAllSelectedState();
+                foreach (var item in _allItems) _displayRows.Add(DisplayItem.FromData(item, page.StartIndex + _displayRows.Count));
             }
+            SyncAllSelectedState();
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         finally
         {
-            _isLoading = false;
-            StateHasChanged();
+            // A cancelled load leaves the indicator to the one that replaced it.
+            if (!ct.IsCancellationRequested)
+            {
+                _isLoading = false;
+                StateHasChanged();
+            }
         }
     }
 
@@ -1636,6 +1874,7 @@
 
         _activeGroups.Clear();
         _activeGroups.AddRange(view.Groups);
+        _collapsedGroups.Clear();
 
         if (view.PageSize is > 0 && view.PageSize != _pageSize)
         {
@@ -1650,9 +1889,7 @@
         _showViewsMenu = false;
         _filterMenuField = null;
 
-        if (Pageable || _activeGroups.Count > 0) await LoadPageAsync();
-        else if (_virtualizeRef is not null) await _virtualizeRef.RefreshDataAsync();
-        if (HasSummaryColumns) await RefreshSummaryDataAsync();
+        await RefreshDataAsync();
 
         await OnViewApplied.InvokeAsync(view);
         StateHasChanged();
@@ -1694,24 +1931,20 @@
     {
         _hasData = false;
         _currentPage = 0;
-        if (Pageable || _activeGroups.Count > 0) return LoadPageAsync();
-        _ = _virtualizeRef?.RefreshDataAsync();
-        return Task.CompletedTask;
+        return RefreshDataAsync();
     }
 
     // ── Export ────────────────────────────────────────────────────────────
-    private void ExportExcel() { _showExportMenu = false; _ = ExportData(ExportFormat.Excel); }
-    private void ExportCsv()   { _showExportMenu = false; _ = ExportData(ExportFormat.Csv); }
-    private void ExportJson()  { _showExportMenu = false; _ = ExportData(ExportFormat.Json); }
+    private Task ExportExcel() { _showExportMenu = false; return ExportData(ExportFormat.Excel); }
+    private Task ExportCsv()   { _showExportMenu = false; return ExportData(ExportFormat.Csv); }
+    private Task ExportJson()  { _showExportMenu = false; return ExportData(ExportFormat.Json); }
 
     private enum ExportFormat { Excel, Csv, Json }
 
     private async Task ExportData(ExportFormat format)
     {
         if (Provider is null) return;
-        var result = await Provider.GetDataAsync(new GridRequest(
-            new PageDescriptor(0, int.MaxValue),
-            _state.Sort, _state.Filters, _state.SearchTerm));
+        var result = await Provider.GetDataAsync(AllRowsRequest());
 
         var colDefs = VisibleColumns.Select(c => new ColumnDefinition(
             c.Title, item => c.GetValue((TItem)item!)));

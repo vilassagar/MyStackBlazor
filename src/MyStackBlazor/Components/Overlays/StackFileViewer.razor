@@ -1,4 +1,6 @@
 @namespace MyStackBlazor.Components.Overlays
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 @if (IsOpen)
 {
@@ -7,14 +9,21 @@
         <div class="fixed inset-0 bg-black/80 animate-fade-in" @onclick="CloseViewer"></div>
 
         <!-- Panel -->
-        <div class="relative z-50 flex w-full max-w-4xl flex-col overflow-hidden rounded-lg border bg-background shadow-2xl animate-fade-in"
+        <div @ref="_panel"
+             role="dialog"
+             tabindex="-1"
+             aria-modal="true"
+             aria-labelledby="@_titleId"
+             @onkeydown="OnKeyDown"
+             @onkeydown:stopPropagation="true"
+             class="relative z-50 flex w-full max-w-4xl flex-col overflow-hidden rounded-lg border bg-background shadow-2xl animate-fade-in"
              style="max-height: 90vh;">
 
             <!-- Header -->
             <div class="flex flex-shrink-0 items-center justify-between border-b bg-muted/30 px-4 py-3">
                 <div class="flex min-w-0 items-center gap-2 text-muted-foreground">
                     @FileIcon
-                    <span class="truncate text-sm font-medium text-foreground">@FileName</span>
+                    <span id="@_titleId" class="truncate text-sm font-medium text-foreground">@FileName</span>
                 </div>
                 <div class="ms-4 flex flex-shrink-0 items-center gap-2">
                     @if (!string.IsNullOrEmpty(_sourceUrl))
@@ -107,6 +116,7 @@
     [Parameter] public string? Class { get; set; }
 
     private ViewMode _viewMode;
+    private readonly string _titleId = $"msb-file-{Guid.NewGuid():N}";
     private string? _sourceUrl;
     private string? _textContent;
 
@@ -133,6 +143,18 @@
         {
             _sourceUrl = Url;
         }
+    }
+
+    private ElementReference _panel;
+    private ModalFocus? _focus;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => (_focus ??= new(JS)).SyncAsync(IsOpen, _panel);
+
+    public ValueTask DisposeAsync() => _focus?.DisposeAsync() ?? default;
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && _focus is not null && await _focus.OwnsEscapeAsync()) await CloseViewer();
     }
 
     private string ResolveContentType()

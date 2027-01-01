@@ -1,12 +1,22 @@
 @namespace MyStackBlazor.Components.Overlays
+@inject IJSRuntime JS
 
-<div class="relative inline-block @Class" @attributes="AdditionalAttributes">
-    <div @onclick="Toggle">@Anchor</div>
+@* Like StackPopover: the anchor reports aria-expanded, focus moves into the panel on open,
+   and Escape closes it and returns focus to the anchor. *@
+
+<div class="relative inline-block @Class" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes">
+    <div @ref="_anchorHost" id="@(_id + "-trigger")" @onclick="Toggle">@Anchor</div>
 
     @if (_open)
     {
         <div class="fixed inset-0 z-40" @onclick="Close"></div>
-        <div class="absolute z-50 min-w-max rounded-md border bg-popover p-2 shadow-lg animate-fade-in @PositionClass">
+        <div @ref="_panel"
+             id="@_id"
+             role="dialog"
+             aria-label="@AriaLabel"
+             aria-labelledby="@(AriaLabel is null ? _id + "-trigger" : null)"
+             tabindex="-1"
+             class="absolute z-50 min-w-max rounded-md border bg-popover p-2 shadow-lg outline-hidden animate-fade-in @PositionClass">
             @Content
         </div>
     }
@@ -22,13 +32,45 @@
     /// <summary>start | center | end</summary>
     [Parameter] public string Align { get; set; } = "start";
 
+    /// <summary>Accessible name of the panel. Default: the text of the anchor.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
+    private readonly string _id = $"msb-popup-{Guid.NewGuid():N}";
+    private ElementReference _anchorHost;
+    private ElementReference _panel;
+    private bool? _syncedOpen;
+    private bool _returnFocus;
     private bool _open;
 
     private void Toggle() => _open = !_open;
     private void Close()  => _open = false;
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key != "Escape" || !_open) return;
+        _open = false;
+        _returnFocus = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_syncedOpen == _open) return;
+        _syncedOpen = _open;
+        var focusAnchor = !_open && _returnFocus;
+        _returnFocus = false;
+
+        try { await JS.InvokeVoidAsync("MyStackBlazor.popupTrigger", _anchorHost, _id, "dialog", _open, focusAnchor); }
+        catch { /* JS not loaded or prerendering. */ }
+
+        if (_open)
+        {
+            try { await _panel.FocusAsync(); }
+            catch { /* Not rendered yet or prerendering. */ }
+        }
+    }
 
     private string PositionClass
     {

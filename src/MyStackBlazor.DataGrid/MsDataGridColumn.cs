@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using MyStackBlazor.DataGrid.Models;
+using MyStackBlazor.DataGrid.Services;
 
 namespace MyStackBlazor.DataGrid;
 
@@ -32,7 +33,10 @@ public class MsDataGridColumn<TItem> : ComponentBase
     protected override void OnInitialized() => Parent?.RegisterColumn(this);
 
     public object? GetValue(TItem item) =>
-        ValueSelector?.Invoke(item) ?? typeof(TItem).GetProperty(Field)?.GetValue(item);
+        ValueSelector is not null ? ValueSelector(item) : (_path ??= InMemoryGridDataProvider<TItem>.BuildPropertyPath(Field))(item);
+
+    // Field may be a dotted path such as "Customer.Name".
+    private Func<TItem, object?>? _path;
 
     public void SetValue(TItem item, string value) =>
         ValueSetter?.Invoke(item, value);

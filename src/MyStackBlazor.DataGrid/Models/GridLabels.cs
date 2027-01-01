@@ -16,5 +16,8 @@ public record GridLabels(
     /// <summary>Screen reader name of each row's selection checkbox.</summary>
     public string SelectRowText { get; init; } = "Select row";
 
+    /// <summary>Shown when only part of a large data set is grouped. {0} is the number of rows grouped.</summary>
+    public string GroupsLimitedText { get; init; } = "(groups use the first {0})";
+
     public static readonly GridLabels Default = new();
 }

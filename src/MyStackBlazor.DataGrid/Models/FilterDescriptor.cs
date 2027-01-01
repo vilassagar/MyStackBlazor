@@ -14,5 +14,7 @@ public enum FilterOperator
     GreaterThanOrEqual,
     LessThanOrEqual,
     IsNull,
-    IsNotNull
+    IsNotNull,
+    /// <summary>The text does not contain the value. Empty values match.</summary>
+    NotContains
 }

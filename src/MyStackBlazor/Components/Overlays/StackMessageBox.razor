@@ -1,12 +1,17 @@
 @namespace MyStackBlazor.Components.Overlays
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 @if (_open)
 {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4" @onkeydown="OnKeyDown">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4" @onkeydown="OnKeyDown" @onkeydown:stopPropagation="true">
         <div class="fixed inset-0 bg-black/80 animate-fade-in" @onclick="OnBackdropClick"></div>
-        <div role="alertdialog"
+        <div @ref="_panel"
+             role="alertdialog"
              aria-modal="true"
-             aria-labelledby="@(Title is not null ? _titleId : null)"
+             aria-label="@(Title is null && Message is null ? YesText : null)"
+             aria-labelledby="@(Title is not null ? _titleId : Message is not null ? _messageId : null)"
+             aria-describedby="@(Title is not null && Message is not null ? _messageId : null)"
              tabindex="-1"
              class="@($"relative z-50 grid w-full max-w-lg gap-4 border bg-background p-6 shadow-lg animate-fade-in sm:rounded-lg {Class}".Trim())"
              @attributes="AdditionalAttributes">
@@ -19,7 +24,7 @@
                     }
                     @if (Message is not null)
                     {
-                        <p class="text-sm text-muted-foreground">@Message</p>
+                        <p id="@_messageId" class="text-sm text-muted-foreground">@Message</p>
                     }
                 </div>
             }
@@ -75,6 +80,13 @@
         : "inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90";
 
     private readonly string _titleId = $"msb-mb-{Guid.NewGuid():N}";
+    private readonly string _messageId = $"msb-mbm-{Guid.NewGuid():N}";
+    private ElementReference _panel;
+    private ModalFocus? _focus;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => (_focus ??= new(JS)).SyncAsync(_open, _panel);
+
+    public ValueTask DisposeAsync() => _focus?.DisposeAsync() ?? default;
     private bool _open;
     private bool _lastIsOpen;
     private TaskCompletionSource<bool?>? _tcs;
@@ -107,6 +119,8 @@
 
     private Task OnBackdropClick() => CloseOnBackdropClick ? CloseAsync(null) : Task.CompletedTask;
 
-    private Task OnKeyDown(KeyboardEventArgs e) =>
-        CloseOnEscape && e.Key == "Escape" ? CloseAsync(null) : Task.CompletedTask;
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (CloseOnEscape && e.Key == "Escape" && _focus is not null && await _focus.OwnsEscapeAsync()) await CloseAsync(null);
+    }
 }

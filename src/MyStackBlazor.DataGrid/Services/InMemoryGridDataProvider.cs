@@ -38,7 +38,42 @@ public sealed class InMemoryGridDataProvider<TItem> : IGridDataProvider<TItem>
 
     public ValueTask<GridDataResult<TItem>> GetDataAsync(GridRequest request, CancellationToken ct = default)
     {
-        IEnumerable<TItem> query = _source() ?? [];
+        ct.ThrowIfCancellationRequested();
+        var source = _source() ?? [];
+        var list = View(source, request);
+
+        var total = list.Count;
+        var start = Math.Clamp(request.Page.StartIndex, 0, total);
+        var count = Math.Clamp(request.Page.Count, 0, total - start);
+        return ValueTask.FromResult(new GridDataResult<TItem>(list.GetRange(start, count), total));
+    }
+
+    /// <summary>
+    /// Keep the sorted and filtered rows between requests, so scrolling a large grid doesn't sort everything again.
+    /// The owner calls <see cref="Invalidate"/> when it refreshes; a new collection or a changed count is noticed here.
+    /// </summary>
+    internal bool CacheView { get; init; }
+    internal void Invalidate() => _view = null;
+
+    private sealed record CachedView(List<TItem> Rows, IEnumerable<TItem> Source, int SourceCount,
+        IReadOnlyList<SortDescriptor> Sort, IReadOnlyList<FilterDescriptor> Filters, string? SearchTerm);
+    private CachedView? _view;
+
+    private List<TItem> View(IEnumerable<TItem> source, GridRequest request)
+    {
+        // Only real collections can tell that their content changed.
+        if (!CacheView || !source.TryGetNonEnumeratedCount(out var count)) return BuildView(source, request);
+        if (_view is { } v && ReferenceEquals(v.Source, source) && v.SourceCount == count &&
+            ReferenceEquals(v.Sort, request.Sort) && ReferenceEquals(v.Filters, request.Filters) && v.SearchTerm == request.SearchTerm)
+            return v.Rows;
+        var rows = BuildView(source, request);
+        _view = new CachedView(rows, source, count, request.Sort, request.Filters, request.SearchTerm);
+        return rows;
+    }
+
+    private List<TItem> BuildView(IEnumerable<TItem> source, GridRequest request)
+    {
+        var query = source;
 
         foreach (var f in request.Filters)
         {
@@ -71,10 +106,7 @@ public sealed class InMemoryGridDataProvider<TItem> : IGridDataProvider<TItem>
             list = ordered!.ToList();
         }
 
-        var total = list.Count;
-        var start = Math.Clamp(request.Page.StartIndex, 0, total);
-        var count = Math.Clamp(request.Page.Count, 0, total - start);
-        return ValueTask.FromResult(new GridDataResult<TItem>(list.GetRange(start, count), total));
+        return list;
     }
 
     // ── Value access ──────────────────────────────────────────────────────
@@ -96,7 +128,7 @@ public sealed class InMemoryGridDataProvider<TItem> : IGridDataProvider<TItem>
         return path;
     }
 
-    private static Func<TItem, object?> BuildPropertyPath(string field)
+    internal static Func<TItem, object?> BuildPropertyPath(string field)
     {
         var props = new List<PropertyInfo>();
         var type = typeof(TItem);
@@ -149,6 +181,9 @@ public sealed class InMemoryGridDataProvider<TItem> : IGridDataProvider<TItem>
             case FilterOperator.EndsWith:
                 return Format(value)?.EndsWith(Format(f.Value) ?? "", StringComparison.CurrentCultureIgnoreCase) == true;
         }
+
+        if (f.Operator == FilterOperator.NotContains)
+            return Format(value)?.Contains(Format(f.Value) ?? "", StringComparison.CurrentCultureIgnoreCase) != true;
 
         if (value is null) return f.Operator == FilterOperator.NotEquals;
 
