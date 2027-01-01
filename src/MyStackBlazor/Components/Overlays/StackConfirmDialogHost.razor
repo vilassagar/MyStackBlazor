@@ -4,8 +4,8 @@
 
 <!-- Place this once in App.razor / MainLayout.razor -->
 <StackAlertDialog IsOpen="DialogService.Current is not null"
-                   Title="DialogService.Current?.Title"
-                   Description="DialogService.Current?.Message"
+                   Title="@DialogService.Current?.Title"
+                   Description="@DialogService.Current?.Message"
                    ConfirmText="@(DialogService.Current?.ConfirmText ?? "Continue")"
                    CancelText="@(DialogService.Current?.CancelText ?? "Cancel")"
                    OnConfirm="() => DialogService.Resolve(true)"
