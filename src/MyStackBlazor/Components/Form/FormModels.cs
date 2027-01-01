@@ -129,6 +129,8 @@ internal static class FormEditorFactory
                 Common(builder);
                 builder.AddAttribute(6, "Data", Enum.GetValues(underlying));
                 if (type != underlying) builder.AddAttribute(7, "DefaultText", "Select…");
+                // The trigger is a span, which the item's <label for> cannot name.
+                builder.AddAttribute(8, "AriaLabel", (receiver as StackFormItem)?.Label ?? Label(property));
                 builder.CloseComponent();
                 return;
 

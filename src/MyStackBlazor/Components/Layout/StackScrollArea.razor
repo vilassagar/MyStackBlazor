@@ -1,7 +1,9 @@
 @namespace MyStackBlazor.Components.Layout
 
 <div class="@($"relative overflow-hidden {Class}".Trim())" @attributes="AdditionalAttributes">
-    <div class="h-full w-full overflow-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-border"
+    @* Focusable, so the keyboard can scroll it when nothing inside takes focus (WCAG 2.1.1). *@
+    <div class="h-full w-full overflow-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-border focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+         tabindex="0"
          style="@Style">
         @ChildContent
     </div>

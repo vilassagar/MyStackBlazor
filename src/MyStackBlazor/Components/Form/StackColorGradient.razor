@@ -33,18 +33,22 @@
     <div class="flex items-center gap-3">
         <span class="h-8 w-8 shrink-0 rounded-md border shadow-inner" style="@Checkerboard"><span class="block h-full w-full rounded-md" style="@($"background-color:{Current.ToRgb()}")"></span></span>
         <div class="flex flex-1 flex-col gap-2">
-            <input type="range" min="0" max="360" step="1" aria-label="@Labels.Hue" disabled="@(!Enabled)"
-                   value="@Math.Round(_h).ToString(CultureInfo.InvariantCulture)"
-                   class="h-2.5 w-full cursor-pointer appearance-none rounded-full [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-transparent [&::-webkit-slider-thumb]:shadow"
-                   style="background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"
-                   @oninput="OnHueInputAsync" />
+            <div class="relative flex h-6 items-center">
+                <span class="absolute inset-x-0 h-2.5 rounded-full" style="background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)" aria-hidden="true"></span>
+                <input type="range" min="0" max="360" step="1" aria-label="@Labels.Hue" disabled="@(!Enabled)"
+                       value="@Math.Round(_h).ToString(CultureInfo.InvariantCulture)"
+                       class="relative h-6 w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-transparent [&::-webkit-slider-thumb]:shadow"
+                       @oninput="OnHueInputAsync" />
+            </div>
             @if (ShowOpacityEditor)
             {
-                <input type="range" min="0" max="100" step="1" aria-label="@Labels.Opacity" disabled="@(!Enabled)"
-                       value="@Math.Round(_a * 100).ToString(CultureInfo.InvariantCulture)"
-                       class="h-2.5 w-full cursor-pointer appearance-none rounded-full [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-transparent [&::-webkit-slider-thumb]:shadow"
-                       style="@($"background:linear-gradient(to right,rgba({Current.R},{Current.G},{Current.B},0),rgb({Current.R},{Current.G},{Current.B})),{CheckerImage}")"
-                       @oninput="OnAlphaInputAsync" />
+                <div class="relative flex h-6 items-center">
+                    <span class="absolute inset-x-0 h-2.5 rounded-full" style="@($"background:linear-gradient(to right,rgba({Current.R},{Current.G},{Current.B},0),rgb({Current.R},{Current.G},{Current.B})),{CheckerImage}")" aria-hidden="true"></span>
+                    <input type="range" min="0" max="100" step="1" aria-label="@Labels.Opacity" disabled="@(!Enabled)"
+                           value="@Math.Round(_a * 100).ToString(CultureInfo.InvariantCulture)"
+                           class="relative h-6 w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-transparent [&::-webkit-slider-thumb]:shadow"
+                           @oninput="OnAlphaInputAsync" />
+                </div>
             }
         </div>
     </div>
@@ -86,14 +90,19 @@
         }
         @if (Formats.Count > 1)
         {
-            <button type="button" aria-label="@Labels.SwitchInputFormat"
-                    class="flex h-8 items-center rounded-md border px-2 text-xs font-medium hover:bg-accent"
-                    @onclick="ToggleFormat">@(_format == ColorFormat.Hex ? "HEX" : "RGB") ⇅</button>
+            <button type="button" aria-label="@($"{Labels.SwitchInputFormat}: {FormatName}")"
+                    class="flex h-8 items-center gap-1 rounded-md border px-2 text-xs font-medium hover:bg-accent"
+                    @onclick="ToggleFormat">
+                @FormatName
+                <svg class="h-3 w-3" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" /></svg>
+            </button>
         }
     </div>
 </div>
 
 @code {
+    private string FormatName => _format == ColorFormat.Hex ? "HEX" : "RGB";
+
     // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
     [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
     private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;

@@ -5,7 +5,7 @@
         <h2 class="text-3xl font-bold tracking-tight text-primary-foreground sm:text-4xl">@Title</h2>
         @if (!string.IsNullOrEmpty(Description))
         {
-            <p class="mx-auto mt-4 max-w-xl text-primary-foreground/80">@Description</p>
+            <p class="mx-auto mt-4 max-w-xl text-primary-foreground">@Description</p>
         }
 
         <form class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center" @onsubmit:preventDefault @onsubmit="Submit">
@@ -13,17 +13,17 @@
                    required
                    placeholder="@Placeholder"
                    @bind="_email"
-                   class="w-full rounded-lg border-0 bg-white/10 px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/50 outline-hidden ring-1 ring-white/20 focus:ring-2 focus:ring-white sm:max-w-xs" />
+                   class="w-full rounded-lg border-0 bg-white/10 px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/90 outline-hidden ring-1 ring-white/20 focus:ring-2 focus:ring-white sm:max-w-xs" />
             <button type="submit"
                     disabled="@_submitted"
-                    class="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-primary shadow-sm transition hover:bg-white/90 disabled:opacity-60">
+                    class="rounded-lg bg-background px-6 py-3 text-sm font-semibold text-primary shadow-sm transition hover:bg-background/90 disabled:opacity-60">
                 @(_submitted ? "Subscribed ✓" : ButtonText)
             </button>
         </form>
 
         @if (!string.IsNullOrEmpty(Note))
         {
-            <p class="mt-4 text-xs text-primary-foreground/60">@Note</p>
+            <p class="mt-4 text-xs text-primary-foreground">@Note</p>
         }
     </div>
 </section>

@@ -78,9 +78,9 @@ jobs:
       - name: Start demo and run browser regressions
         shell: bash
         env:
-          # Axe scans every demo page in both themes and fails on critical violations. Everything
-          # else is reported in the job summary and TestResults/axe. Next step: "critical,serious".
-          A11Y_FAIL_ON: "critical"
+          # Axe scans every demo page in both themes and fails on critical and serious
+          # violations. Everything else is reported in the job summary and TestResults/axe.
+          A11Y_FAIL_ON: "critical,serious"
           AXE_REPORT_DIR: ${{ github.workspace }}/TestResults/axe
         run: |
           dotnet run --project samples/MyStackBlazor.Demo --no-build -c Release --no-launch-profile --urls http://127.0.0.1:5080 > /tmp/mystack-demo.log 2>&1 &

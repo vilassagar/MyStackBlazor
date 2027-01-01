@@ -23,7 +23,7 @@
                         <span class="text-4xl font-bold tracking-tight text-foreground">@stat.Value</span>
                         @if (!string.IsNullOrEmpty(stat.Trend))
                         {
-                            <span class="text-sm font-medium @(stat.TrendUp ? "text-green-500" : "text-destructive")">
+                            <span class="text-sm font-medium @(stat.TrendUp ? "text-green-700 dark:text-green-400" : "text-destructive")">
                                 @(stat.TrendUp ? "↑" : "↓") @stat.Trend
                             </span>
                         }

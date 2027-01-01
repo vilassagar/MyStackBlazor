@@ -1,7 +1,7 @@
 @namespace MyStackBlazor.Components.Data
 @typeparam TItem
 
-<div class="ms-virtual-list @Class" style="height: @Height; overflow-y: auto;" role="list">
+<div class="ms-virtual-list focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @Class" tabindex="0" style="height: @Height; overflow-y: auto;" role="list">
     <Virtualize Items="@Items"
                 ItemSize="@ItemHeight"
                 OverscanCount="5"

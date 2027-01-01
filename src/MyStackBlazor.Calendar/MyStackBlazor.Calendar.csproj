@@ -20,4 +20,8 @@
     <ProjectReference Include="..\MyStackBlazor.Core\MyStackBlazor.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\MyStackBlazor\Components\ContrastText.cs" Link="ContrastText.cs" />
+  </ItemGroup>
+
 </Project>

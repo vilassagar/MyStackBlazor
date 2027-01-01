@@ -179,9 +179,9 @@ public class StatCardTests : TestContext
     }
 
     [Theory]
-    [InlineData(5, false, "up", "text-green-600")]
+    [InlineData(5, false, "up", "text-green-700")]
     [InlineData(-5, false, "down", "text-destructive")]
-    [InlineData(-5, true, "down", "text-green-600")]
+    [InlineData(-5, true, "down", "text-green-700")]
     [InlineData(0, false, "flat", "text-muted-foreground")]
     public void StatCard_TrendColour_FollowsInvertTrend(double change, bool invert, string trend, string expectedClass)
     {

@@ -2,6 +2,7 @@
 
 <div class="flex gap-1 @Class"
      role="progressbar"
+     aria-label="@(AriaLabel ?? Labels.Progress)"
      aria-valuenow="@Value"
      aria-valuemin="0"
      aria-valuemax="@Max"
@@ -24,6 +25,12 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
+    /// <summary>What is progressing, for screen readers. Defaults to "Progress".</summary>
+    [Parameter] public string? AriaLabel { get; set; }
     [Parameter] public double Value { get; set; }
     [Parameter] public double Max { get; set; } = 100;
     [Parameter] public int Chunks { get; set; } = 5;

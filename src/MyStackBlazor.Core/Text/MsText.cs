@@ -48,4 +48,5 @@ public sealed partial record MsText
 
     public string CountryCode { get; init; } = "Country code";
     public string Results { get; init; } = "Results";
+    public string Options { get; init; } = "Options";
 }

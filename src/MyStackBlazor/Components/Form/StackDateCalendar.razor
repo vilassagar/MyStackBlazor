@@ -470,7 +470,7 @@
                 <div class="pb-1 text-center text-xs font-medium text-muted-foreground">@month.ToString("MMMM yyyy", Culture)</div>
             }
             <div class="@($"grid {cols}")" role="row">
-                @if (ShowWeekNumbers) { <div role="columnheader" class="flex h-8 items-center justify-center text-[11px] text-muted-foreground/70">#</div> }
+                @if (ShowWeekNumbers) { <div role="columnheader" class="flex h-8 items-center justify-center text-[11px] text-muted-foreground">#</div> }
                 @foreach (var name in dayNames)
                 {
                     <div role="columnheader" class="flex h-8 items-center justify-center text-xs font-medium text-muted-foreground">@name</div>
@@ -482,7 +482,7 @@
                 <div class="@($"grid {cols}")" role="row">
                     @if (ShowWeekNumbers)
                     {
-                        <div role="rowheader" class="flex h-8 items-center justify-center text-[11px] text-muted-foreground/70">
+                        <div role="rowheader" class="flex h-8 items-center justify-center text-[11px] text-muted-foreground">
                             @Culture.Calendar.GetWeekOfYear(weekStart, dtf.CalendarWeekRule, firstDay)
                         </div>
                     }
@@ -557,7 +557,7 @@
         var innerCls = $"flex {height} w-full max-w-12 items-center justify-center rounded-md text-sm transition-colors " +
                        (selected
                            ? "bg-primary font-semibold text-primary-foreground "
-                           : (muted ? "text-muted-foreground/60 " : "") + (today ? "font-semibold text-primary underline underline-offset-4 " : "") + "hover:bg-accent ") +
+                           : (muted ? "text-muted-foreground " : "") + (today ? "font-semibold text-primary underline underline-offset-4 " : "") + "hover:bg-accent ") +
                        (focused ? "ring-2 ring-ring " : "") +
                        (disabled ? "line-through " : "");
 

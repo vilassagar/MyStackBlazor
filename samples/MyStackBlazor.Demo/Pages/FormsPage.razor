@@ -61,7 +61,7 @@
                            ShowClearButton />
 
         <StackDropDownList Data="@_ddlProducts" @bind-Value="_ddlGroupedId"
-                           TextField="@nameof(DdlProduct.Name)" ValueField="@nameof(DdlProduct.Id)" GroupField="@nameof(DdlProduct.Category)"
+                           TextField="@nameof(DdlProduct.Name)" ValueField="@nameof(DdlProduct.Id)" GroupField="@nameof(DdlProduct.Category)" AriaLabel="Product by category"
                            Size="@DropDownListTheme.Size.Small" Rounded="@DropDownListTheme.Rounded.Full" FillMode="@DropDownListTheme.FillMode.Outline">
             <ItemTemplate>
                 <span class="flex w-full justify-between"><span>@context.Name</span><span class="text-muted-foreground">@context.Price.ToString("C")</span></span>
@@ -72,7 +72,7 @@
             </DropDownListSettings>
         </StackDropDownList>
 
-        <StackDropDownList Data="@_ddlNumbers" @bind-Value="_ddlNumber"
+        <StackDropDownList Data="@_ddlNumbers" @bind-Value="_ddlNumber" AriaLabel="Number"
                            ScrollMode="DropDownScrollMode.Virtual" ItemHeight="32" PageSize="20" Filterable />
 
         <p class="text-sm text-muted-foreground">
@@ -378,7 +378,7 @@
             <StackInput Id="ff-user" Placeholder="vilas_sagar" @bind-Value="_ffUsername" />
         </StackFormField>
         <StackFormField Label="Email" For="ff-email" Required ErrorMessage="@_ffEmailError">
-            <StackInput Id="ff-email" Type="email" Placeholder="you@example.com" @bind-Value="_ffEmail" @onblur="ValidateEmail" />
+            <StackInput Id="ff-email" Type="email" Placeholder="you@example.com" @bind-Value="_ffEmail" OnBlur="ValidateEmail" />
         </StackFormField>
         <StackFormField Label="Notes" For="ff-notes" Description="Optional. Max 200 characters." Disabled="_ffDisabled">
             <StackTextarea Id="ff-notes" Placeholder="Any extra notes..." Disabled="_ffDisabled" />
@@ -474,6 +474,7 @@
             <StackListBox TItem="string"
                      Items="_frameworks"
                      @bind-Value="_selectedFramework"
+                     AriaLabel="Framework"
                      ItemLabel="x => x"
                      Height="160px"
                      Class="w-48" />
@@ -488,6 +489,7 @@
                      Items="_frameworks"
                      MultiSelect
                      @bind-SelectedItems="_selectedFrameworks"
+                     AriaLabel="Frameworks"
                      ItemLabel="x => x"
                      Height="160px"
                      Class="w-48" />
@@ -675,7 +677,7 @@
 
         @if (_signupSubmitted)
         {
-            <p class="text-sm text-green-600 dark:text-green-400">Account created for <strong>@_signupModel.FullName</strong>.</p>
+            <p class="text-sm text-green-700 dark:text-green-400">Account created for <strong>@_signupModel.FullName</strong>.</p>
         }
     </EditForm>
 </DemoSection>

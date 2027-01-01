@@ -225,11 +225,11 @@
     <div class="w-full max-w-sm space-y-4">
         <div>
             <p class="text-sm font-medium mb-1">Step progress (@_chunkValue / 5)</p>
-            <StackChunkProgressBar Value="@_chunkValue" Max="5" Chunks="5" />
+            <StackChunkProgressBar Value="@_chunkValue" Max="5" Chunks="5" AriaLabel="Steps completed" />
         </div>
         <div>
             <p class="text-sm font-medium mb-1">Level progress (@_levelValue%)</p>
-            <StackChunkProgressBar Value="@_levelValue" Max="100" Chunks="10" />
+            <StackChunkProgressBar Value="@_levelValue" Max="100" Chunks="10" AriaLabel="Level" />
         </div>
         <div class="flex gap-2">
             <StackButton Size="sm" Variant="outline" OnClick="@(() => _chunkValue = Math.Max(0, _chunkValue - 1))">Back</StackButton>

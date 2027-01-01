@@ -53,7 +53,7 @@ public sealed class Subscript : EditorCommandTool
 {
     internal override string Command => "subscript";
     internal override string Title => "Subscript";
-    internal override string Text => "x₂";
+    internal override string? Icon => "M4 5l8 8M12 5l-8 8M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07";
     internal override string? StateKey => "subscript";
 }
 
@@ -61,7 +61,7 @@ public sealed class Superscript : EditorCommandTool
 {
     internal override string Command => "superscript";
     internal override string Title => "Superscript";
-    internal override string Text => "x²";
+    internal override string? Icon => "M4 19l8-8M12 19l-8-8M20 12h-4c0-1.5.44-2 1.5-2.5S20 8.33 20 7c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07";
     internal override string? StateKey => "superscript";
 }
 

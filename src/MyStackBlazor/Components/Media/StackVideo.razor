@@ -156,7 +156,7 @@
                 {
                     <button type="button"
                             class="rounded px-1.5 py-0.5 text-xs font-semibold hover:bg-white/10 @(_captionsOn ? "bg-white/20" : "text-white/70")"
-                            aria-pressed="@_captionsOn" aria-label="@Labels.ToggleCaptions"
+                            aria-pressed="@_captionsOn" aria-label="@($"{Labels.ToggleCaptions}: CC")"
                             @onclick="ToggleCaptions">CC</button>
                 }
 

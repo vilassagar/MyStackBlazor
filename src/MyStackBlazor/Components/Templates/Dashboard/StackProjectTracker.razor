@@ -111,9 +111,9 @@
                                     <td class="px-5 py-3 text-muted-foreground">@proj.Due</td>
                                     <td class="px-5 py-3">
                                         <span class="rounded-full px-2 py-0.5 text-xs font-semibold
-                                            @(proj.Status == "On Track" ? "bg-green-500/10 text-green-600" :
-                                              proj.Status == "At Risk" ? "bg-yellow-500/10 text-yellow-600" :
-                                              "bg-red-500/10 text-red-500")">
+                                            @(proj.Status == "On Track" ? "bg-green-500/10 text-green-800 dark:text-green-400" :
+                                              proj.Status == "At Risk" ? "bg-yellow-500/10 text-yellow-800 dark:text-yellow-400" :
+                                              "bg-red-500/10 text-red-700 dark:text-red-400")">
                                             @proj.Status
                                         </span>
                                     </td>

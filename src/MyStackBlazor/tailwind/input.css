@@ -28,19 +28,19 @@
   --color-card-foreground:      hsl(222.2 84% 4.9%);
   --color-popover:              hsl(0 0% 100%);
   --color-popover-foreground:   hsl(222.2 84% 4.9%);
-  --color-primary:              hsl(221 83% 53%);
+  --color-primary:              hsl(221 83% 49%); /* 5.9:1 under white, 4.5:1 as text on a 15% tint of itself */
   --color-primary-foreground:   hsl(0 0% 100%);
   --color-secondary:            hsl(214 60% 93%);
   --color-secondary-foreground: hsl(221 70% 30%);
   --color-muted:                hsl(214 40% 94%);
-  --color-muted-foreground:     hsl(215 20% 42%); /* 4.9:1 on muted, 5.4:1 on background (WCAG 1.4.3) */
+  --color-muted-foreground:     hsl(215 20% 40%); /* 5.3:1 on muted, 4.7:1 on accent, 5.8:1 on background (WCAG 1.4.3) */
   --color-accent:               hsl(214 100% 91%);
   --color-accent-foreground:    hsl(224 76% 35%);
   --color-destructive:          hsl(0 74% 43%);
   --color-destructive-foreground: hsl(0 0% 100%);
   --color-border:               hsl(220 13% 75%);
   --color-input:                hsl(220 13% 52%);
-  --color-ring:                 hsl(221 83% 53%);
+  --color-ring:                 hsl(221 83% 49%);
 
   /* Border radius */
   --radius-lg: 0.5rem;
@@ -116,11 +116,13 @@
   --color-secondary:            hsl(217 35% 18%);
   --color-secondary-foreground: hsl(210 40% 98%);
   --color-muted:                hsl(217 35% 18%);
-  --color-muted-foreground:     hsl(215 20% 65%);
+  --color-muted-foreground:     hsl(215 20% 68%); /* 4.8:1 on accent */
   --color-accent:               hsl(221 60% 28%);
   --color-accent-foreground:    hsl(213 90% 88%);
-  --color-destructive:          hsl(0 62.8% 30.6%);
-  --color-destructive-foreground: hsl(210 40% 98%);
+  /* Light red with dark text on it, like primary: destructive is also used as a text colour,
+     and no single red is readable both as text on navy and under white text. */
+  --color-destructive:          hsl(0 85% 68%);
+  --color-destructive-foreground: hsl(222.2 84% 8%);
   --color-border:               hsl(220 13% 28%);
   --color-input:                hsl(220 13% 48%);
   --color-ring:                 hsl(213 90% 68%);

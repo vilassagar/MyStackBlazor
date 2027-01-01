@@ -113,7 +113,7 @@
             {
                 <div class="relative">
                     <button class="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent"
-                            aria-label="Column chooser" aria-expanded="@_showColumnChooser"
+                            aria-expanded="@(_showColumnChooser ? "true" : "false")"
                             @onclick="ToggleColumnChooser">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

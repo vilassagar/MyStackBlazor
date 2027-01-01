@@ -35,13 +35,13 @@
                         </svg>
                     </button>
                     <div class="relative flex h-[88px] w-12 flex-col items-center justify-center overflow-hidden rounded-xl bg-muted/50">
-                        <span class="absolute top-2 font-mono text-xs font-medium text-muted-foreground/40 select-none">
+                        <span class="absolute top-2 font-mono text-xs font-medium text-muted-foreground select-none">
                             @PrevH12.ToString("D2")
                         </span>
                         <span class="z-10 w-10 rounded-lg bg-primary/15 py-1.5 text-center font-mono text-xl font-bold text-primary ring-1 ring-primary/25 select-none">
                             @_hour12.ToString("D2")
                         </span>
-                        <span class="absolute bottom-2 font-mono text-xs font-medium text-muted-foreground/40 select-none">
+                        <span class="absolute bottom-2 font-mono text-xs font-medium text-muted-foreground select-none">
                             @NextH12.ToString("D2")
                         </span>
                     </div>
@@ -52,10 +52,10 @@
                             <polyline points="6 9 12 15 18 9" />
                         </svg>
                     </button>
-                    <span class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground/60">HR</span>
+                    <span class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground">HR</span>
                 </div>
 
-                <span class="mb-7 select-none text-2xl font-bold text-muted-foreground/50">:</span>
+                <span class="mb-7 select-none text-2xl font-bold text-muted-foreground">:</span>
 
                 <div class="flex flex-col items-center gap-0.5">
                     <button type="button"
@@ -66,13 +66,13 @@
                         </svg>
                     </button>
                     <div class="relative flex h-[88px] w-12 flex-col items-center justify-center overflow-hidden rounded-xl bg-muted/50">
-                        <span class="absolute top-2 font-mono text-xs font-medium text-muted-foreground/40 select-none">
+                        <span class="absolute top-2 font-mono text-xs font-medium text-muted-foreground select-none">
                             @((_minute - 1 + 60) % 60).ToString("D2")
                         </span>
                         <span class="z-10 w-10 rounded-lg bg-primary/15 py-1.5 text-center font-mono text-xl font-bold text-primary ring-1 ring-primary/25 select-none">
                             @_minute.ToString("D2")
                         </span>
-                        <span class="absolute bottom-2 font-mono text-xs font-medium text-muted-foreground/40 select-none">
+                        <span class="absolute bottom-2 font-mono text-xs font-medium text-muted-foreground select-none">
                             @((_minute + 1) % 60).ToString("D2")
                         </span>
                     </div>
@@ -83,7 +83,7 @@
                             <polyline points="6 9 12 15 18 9" />
                         </svg>
                     </button>
-                    <span class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground/60">MIN</span>
+                    <span class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground">MIN</span>
                 </div>
 
                 <div class="mb-6 ms-1 flex flex-col gap-2">
