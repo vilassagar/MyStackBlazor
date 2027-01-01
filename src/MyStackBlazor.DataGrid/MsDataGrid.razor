@@ -8,11 +8,7 @@
     @ChildContent
 </CascadingValue>
 
-<div class="ms-datagrid w-full overflow-hidden rounded-lg border border-border bg-background shadow-sm"
-     role="grid"
-     aria-label="@(AriaLabel ?? "Data Grid")"
-     aria-rowcount="@_totalCount"
-     aria-busy="@(_isLoading ? "true" : null)">
+<div class="ms-datagrid w-full overflow-hidden rounded-lg border border-border bg-background shadow-sm">
 
     @* ── Toolbar ─────────────────────────────────────────────────────────── *@
     <div class="ms-datagrid__toolbar flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
@@ -205,6 +201,14 @@
             }
         </div>
     }
+
+    @* Only rows may live in role="grid", so the toolbar and pager stay outside it. The summary row
+       is drawn below the pager and joins the grid through aria-owns. *@
+    <div role="grid"
+         aria-label="@(AriaLabel ?? "Data Grid")"
+         aria-rowcount="@_totalCount"
+         aria-busy="@(_isLoading ? "true" : null)"
+         aria-owns="@(HasSummary ? _summaryId : null)">
 
     @* ── Column header row is rendered inside the scrollable body below (as its first child) so `position:sticky` pins it to the top while rows scroll underneath ── *@
 
@@ -451,6 +455,8 @@
         }
     </div>
 
+    </div>
+
     @* ── Footer / Pager ───────────────────────────────────────────────────── *@
     <div class="ms-datagrid__footer flex items-center justify-between border-t border-border px-4 py-2 text-sm text-muted-foreground">
         <span>
@@ -503,9 +509,9 @@
     </div>
 
     @* ── Summary/aggregate row (computed over the full filtered/sorted dataset, not just the current page) ── *@
-    @if (VisibleColumns.Any(c => c.SummaryFunc is not null))
+    @if (HasSummary)
     {
-        <div class="ms-datagrid__summary grid border-t border-border bg-muted/20 text-sm font-medium" role="row"
+        <div id="@_summaryId" class="ms-datagrid__summary grid border-t border-border bg-muted/20 text-sm font-medium" role="row"
              style="grid-template-columns: @_columnTemplate">
             @if (DetailTemplate is not null)
             {
@@ -530,6 +536,9 @@
 </div>
 
 @code {
+    private readonly string _summaryId = $"msb-grid-summary-{Guid.NewGuid():N}";
+    private bool HasSummary => VisibleColumns.Any(c => c.SummaryFunc is not null);
+
     // ── Parameters ────────────────────────────────────────────────────────
     [Parameter] public IGridDataProvider<TItem>? DataProvider { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -893,6 +902,7 @@
             __b.AddAttribute(seq++, "role", "gridcell");
             __b.OpenElement(seq++, "input");
             __b.AddAttribute(seq++, "type", "checkbox");
+            __b.AddAttribute(seq++, "aria-label", Labels.SelectRowText);
             __b.AddAttribute(seq++, "class", "rounded");
             __b.AddAttribute(seq++, "checked", isSelected);
             __b.AddAttribute(seq++, "onchange",

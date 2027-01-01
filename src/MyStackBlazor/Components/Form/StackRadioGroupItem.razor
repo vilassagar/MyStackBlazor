@@ -3,7 +3,7 @@
 <div class="flex items-center space-x-3">
     <button type="button"
             role="radio"
-            id="@Id"
+            id="@ButtonId"
             aria-checked="@IsSelected.ToString().ToLower()"
             disabled="@Disabled"
             class="@ComputedClass"
@@ -15,9 +15,8 @@
     </button>
     @if (Label is not null)
     {
-        <label for="@Id"
-               class="text-sm font-medium leading-snug cursor-pointer select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-               @onclick="Select">@Label</label>
+        <label for="@ButtonId"
+               class="text-sm font-medium leading-snug cursor-pointer select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">@Label</label>
     }
 </div>
 
@@ -30,6 +29,10 @@
     [Parameter] public string? Class { get; set; }
 
     private bool IsSelected => Group?.Value == Value;
+
+    // The label needs an id to point at; its click then reaches the button once, through the browser.
+    private readonly string _autoId = $"msb-radio-{Guid.NewGuid():N}";
+    private string? ButtonId => Id ?? (Label is not null ? _autoId : null);
 
     private string ComputedClass =>
         $"peer aspect-square h-4 w-4 rounded-full border-2 bg-background " +

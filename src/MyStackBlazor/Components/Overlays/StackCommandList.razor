@@ -1,10 +1,15 @@
 @namespace MyStackBlazor.Components.Overlays
 
-<div class="max-h-[300px] overflow-y-auto overflow-x-hidden @Class" @attributes="AdditionalAttributes">
+<div role="listbox" aria-label="@Labels.Results"
+     class="max-h-[300px] overflow-y-auto overflow-x-hidden @Class" @attributes="AdditionalAttributes">
     @ChildContent
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }

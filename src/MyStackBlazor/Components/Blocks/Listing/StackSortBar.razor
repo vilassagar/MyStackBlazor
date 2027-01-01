@@ -15,8 +15,8 @@
         @if (SortOptions?.Count > 0)
         {
             <div class="flex items-center gap-2">
-                <label class="text-sm text-muted-foreground whitespace-nowrap">Sort by</label>
-                <select value="@SelectedSort" @onchange="OnSortSelectChange"
+                <label for="@_sortId" class="text-sm text-muted-foreground whitespace-nowrap">Sort by</label>
+                <select id="@_sortId" value="@SelectedSort" @onchange="OnSortSelectChange"
                         class="rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring">
                     @foreach (var opt in SortOptions)
                     {
@@ -58,6 +58,8 @@
 </div>
 
 @code {
+    private readonly string _sortId = $"msb-sort-{Guid.NewGuid():N}";
+
     [Parameter] public int                  ResultCount      { get; set; } = -1;
     [Parameter] public IList<SortOption>?   SortOptions      { get; set; } = DefaultSortOptions;
     [Parameter] public string               SelectedSort     { get; set; } = "featured";

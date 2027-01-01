@@ -1,14 +1,19 @@
 @namespace MyStackBlazor.Components.Overlays
 
-<div class="overflow-hidden p-1 @Class" @attributes="AdditionalAttributes">
-    @if (!string.IsNullOrEmpty(Heading))
+<div role="@(HasHeading ? "group" : null)"
+     aria-labelledby="@(HasHeading ? _headingId : null)"
+     class="overflow-hidden p-1 @Class" @attributes="AdditionalAttributes">
+    @if (HasHeading)
     {
-        <div class="px-2 py-1.5 text-xs font-medium text-muted-foreground">@Heading</div>
+        <div id="@_headingId" class="px-2 py-1.5 text-xs font-medium text-muted-foreground">@Heading</div>
     }
     @ChildContent
 </div>
 
 @code {
+    private readonly string _headingId = $"msb-command-group-{Guid.NewGuid():N}";
+    private bool HasHeading => !string.IsNullOrEmpty(Heading);
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string? Heading { get; set; }
     [Parameter] public string? Class { get; set; }

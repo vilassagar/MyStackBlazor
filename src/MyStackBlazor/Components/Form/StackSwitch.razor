@@ -3,7 +3,7 @@
 <div class="flex items-center space-x-3">
     <button type="button"
             role="switch"
-            id="@Id"
+            id="@ButtonId"
             aria-checked="@Checked.ToString().ToLower()"
             disabled="@Disabled"
             class="@ComputedClass"
@@ -13,7 +13,7 @@
     </button>
     @if (Label is not null)
     {
-        <label for="@Id" class="text-sm font-medium leading-snug cursor-pointer select-none" @onclick="Toggle">@Label</label>
+        <label for="@ButtonId" class="text-sm font-medium leading-snug cursor-pointer select-none">@Label</label>
     }
 </div>
 
@@ -25,6 +25,10 @@
     [Parameter] public string? Label { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    // The label needs an id to point at; its click then reaches the button once, through the browser.
+    private readonly string _autoId = $"msb-switch-{Guid.NewGuid():N}";
+    private string? ButtonId => Id ?? (Label is not null ? _autoId : null);
 
     private string ComputedClass =>
         $"peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 " +

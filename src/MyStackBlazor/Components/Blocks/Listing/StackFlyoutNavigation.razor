@@ -12,8 +12,8 @@
     <!-- Header -->
     <div class="flex items-center justify-between border-b px-5 py-4">
         <span class="text-lg font-bold tracking-tight text-foreground">@Brand</span>
-        <button @onclick="Close" class="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button type="button" aria-label="@Labels.Close" @onclick="Close" class="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+            <svg class="h-5 w-5" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -70,6 +70,10 @@
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public string               Brand         { get; set; } = "MyStore";
     [Parameter] public IList<NavCategory>   Categories    { get; set; } = DefaultCategories;
     [Parameter] public bool                 IsOpen        { get; set; }

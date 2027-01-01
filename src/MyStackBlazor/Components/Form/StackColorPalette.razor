@@ -27,20 +27,27 @@
          @onkeydown="OnKeyDownAsync"
          @onfocus="OnFocus"
          @onblur="OnBlurAsync">
-        @for (var i = 0; i < _colors.Count; i++)
+        @for (var start = 0; start < _colors.Count; start += EffectiveColumns)
         {
-            var index = i;
-            var color = _colors[index];
-            var selected = IsSelected(color);
-            <div id="@($"{_uid}-{index}")"
-                 role="gridcell"
-                 aria-selected="@(selected ? "true" : "false")"
-                 aria-label="@color"
-                 title="@color"
-                 data-color="@color"
-                 class="@($"cursor-pointer rounded-sm border transition-transform hover:scale-110 {(selected ? "z-10 scale-110 border-foreground ring-2 ring-ring ring-offset-1" : "border-black/10")} {(_focused == index && _hasFocus ? "outline outline-2 outline-offset-1 outline-ring" : "")}")"
-                 style="@($"background-color:{color};width:{TileWidth};height:{TileHeight}")"
-                 @onclick="() => SelectAsync(index)"></div>
+            var rowStart = start;
+            @* display:contents keeps the tiles in the CSS grid while giving assistive technology real rows. *@
+            <div role="row" style="display:contents">
+                @for (var i = rowStart; i < Math.Min(rowStart + EffectiveColumns, _colors.Count); i++)
+                {
+                    var index = i;
+                    var color = _colors[index];
+                    var selected = IsSelected(color);
+                    <div id="@($"{_uid}-{index}")"
+                         role="gridcell"
+                         aria-selected="@(selected ? "true" : "false")"
+                         aria-label="@color"
+                         title="@color"
+                         data-color="@color"
+                         class="@($"cursor-pointer rounded-sm border transition-transform hover:scale-110 {(selected ? "z-10 scale-110 border-foreground ring-2 ring-ring ring-offset-1" : "border-black/10")} {(_focused == index && _hasFocus ? "outline outline-2 outline-offset-1 outline-ring" : "")}")"
+                         style="@($"background-color:{color};width:{TileWidth};height:{TileHeight}")"
+                         @onclick="() => SelectAsync(index)"></div>
+                }
+            </div>
         }
     </div>
     @if (ShowHex)

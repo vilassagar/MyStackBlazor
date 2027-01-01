@@ -11,6 +11,7 @@
 {
     <div role="option"
          tabindex="0"
+         aria-disabled="@(Disabled ? "true" : null)"
          class="@ComputedClass"
          @onclick="HandleClick"
          @onkeydown="HandleKeyDown"

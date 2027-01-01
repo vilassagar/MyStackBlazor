@@ -295,21 +295,27 @@
              Code="@_itemCode">
     <div class="w-full max-w-sm space-y-4">
         <div class="rounded-md border border-border p-1 space-y-0.5">
-            <p class="px-3 py-1 text-xs text-muted-foreground font-medium">Small items</p>
-            <StackItem Size="sm" Shortcut="⌘N">New File</StackItem>
-            <StackItem Size="sm" Shortcut="⌘O">Open...</StackItem>
-            <StackItem Size="sm" Disabled>Save As (disabled)</StackItem>
+            <p id="item-list-1" class="px-3 py-1 text-xs text-muted-foreground font-medium">Small items</p>
+            <div role="listbox" aria-labelledby="item-list-1" class="space-y-0.5">
+                <StackItem Size="sm" Shortcut="⌘N">New File</StackItem>
+                <StackItem Size="sm" Shortcut="⌘O">Open...</StackItem>
+                <StackItem Size="sm" Disabled>Save As (disabled)</StackItem>
+            </div>
         </div>
         <div class="rounded-md border border-border p-1 space-y-0.5">
-            <p class="px-3 py-1.5 text-xs text-muted-foreground font-medium">Medium items (default)</p>
-            <StackItem Selected>Selected item</StackItem>
-            <StackItem Shortcut="⌘X">Cut</StackItem>
-            <StackItem Shortcut="⌘C">Copy</StackItem>
+            <p id="item-list-2" class="px-3 py-1.5 text-xs text-muted-foreground font-medium">Medium items (default)</p>
+            <div role="listbox" aria-labelledby="item-list-2" class="space-y-0.5">
+                <StackItem Selected>Selected item</StackItem>
+                <StackItem Shortcut="⌘X">Cut</StackItem>
+                <StackItem Shortcut="⌘C">Copy</StackItem>
+            </div>
         </div>
         <div class="rounded-md border border-border p-1 space-y-0.5">
-            <p class="px-4 py-2 text-xs text-muted-foreground font-medium">Large items</p>
-            <StackItem Size="lg">Dashboard</StackItem>
-            <StackItem Size="lg">Settings</StackItem>
+            <p id="item-list-3" class="px-4 py-2 text-xs text-muted-foreground font-medium">Large items</p>
+            <div role="listbox" aria-labelledby="item-list-3" class="space-y-0.5">
+                <StackItem Size="lg">Dashboard</StackItem>
+                <StackItem Size="lg">Settings</StackItem>
+            </div>
         </div>
     </div>
 </CodeSample>
@@ -523,10 +529,12 @@
         """;
 
     private const string _itemCode = """
-        <StackItem Shortcut="⌘N">New File</StackItem>
-        <StackItem Selected>Selected item</StackItem>
-        <StackItem Disabled>Disabled item</StackItem>
-        <StackItem Size="lg">Large item</StackItem>
+        <div role="listbox" aria-label="File actions">
+            <StackItem Shortcut="⌘N">New File</StackItem>
+            <StackItem Selected>Selected item</StackItem>
+            <StackItem Disabled>Disabled item</StackItem>
+            <StackItem Size="lg">Large item</StackItem>
+        </div>
         """;
 
     private const string _calloutCode = """

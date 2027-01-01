@@ -13,5 +13,8 @@ public record GridLabels(
     string ViewNamePlaceholder = "View name…",
     string NoSavedViewsText = "No saved views")
 {
+    /// <summary>Screen reader name of each row's selection checkbox.</summary>
+    public string SelectRowText { get; init; } = "Select row";
+
     public static readonly GridLabels Default = new();
 }

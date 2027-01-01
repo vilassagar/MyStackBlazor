@@ -135,7 +135,7 @@
     <div class="relative w-full h-32 rounded-lg border bg-muted/30 overflow-hidden">
         <p class="p-4 text-sm text-muted-foreground">Container simulating a page area</p>
         <div class="absolute bottom-3 right-3">
-            <StackFloatingActionButton Position="bottom-right" OnClick="@(() => Toast.Show("FAB clicked!"))">
+            <StackFloatingActionButton aria-label="Add" Position="bottom-right" OnClick="@(() => Toast.Show("FAB clicked!"))">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
@@ -159,7 +159,7 @@
             <StackStepperStep Title="Profile" Description="About you">
                 <div class="space-y-3 py-2">
                     <StackTextarea Placeholder="Short bio…" Rows="3" />
-                    <StackSelect Placeholder="Country">
+                    <StackSelect aria-label="Country" Placeholder="Country">
                         <option value="in">India</option>
                         <option value="us">United States</option>
                         <option value="uk">United Kingdom</option>
@@ -328,7 +328,7 @@
         """;
 
     private const string _fabCode = """
-        <StackFloatingActionButton Position="bottom-right" OnClick="HandleAdd">
+        <StackFloatingActionButton aria-label="Add" Position="bottom-right" OnClick="HandleAdd">
             <svg class="h-5 w-5" ...><path d="M12 4v16m8-8H4" /></svg>
         </StackFloatingActionButton>
         """;
