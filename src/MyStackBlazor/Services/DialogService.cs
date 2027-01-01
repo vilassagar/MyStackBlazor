@@ -4,6 +4,8 @@ namespace MyStackBlazor;
 
 public class DialogService
 {
+    private readonly object _gate = new();
+    private long _sequence;
     public ConfirmRequest? Current { get; private set; }
 
     /// <summary>The message box currently shown by <c>StackConfirmDialogHost</c>, if any.</summary>
@@ -17,12 +19,25 @@ public class DialogService
     /// </summary>
     public Task<bool> ConfirmAsync(string title, string message, string confirmText = "Continue", string cancelText = "Cancel")
     {
-        // A newer confirmation replaces an unanswered one; the old caller gets "cancel".
-        Current?.Tcs.TrySetResult(false);
         var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        Current = new ConfirmRequest(title, message, confirmText, cancelText, tcs);
+        lock (_gate)
+        {
+            // A newer confirmation replaces an unanswered one; the old caller gets "cancel".
+            Current?.Tcs.TrySetResult(false);
+            Current = new ConfirmRequest(title, message, confirmText, cancelText, tcs) { Sequence = ++_sequence };
+        }
         OnChanged?.Invoke();
         return tcs.Task;
+    }
+
+    /// <summary>As the other overload. The dialog closes and answers <c>false</c> when the token is cancelled.</summary>
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, string cancelText, CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested) return false;
+        var answer = ConfirmAsync(title, message, confirmText, cancelText);
+        var request = Current;
+        await using var _ = cancellationToken.Register(() => { if (request?.Tcs.Task == answer) Resolve(request, false); });
+        return await answer;
     }
 
     /// <summary>
@@ -32,12 +47,25 @@ public class DialogService
     public Task<bool?> ShowMessageBoxAsync(MessageBoxOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        // A newer box replaces an unanswered one; the old caller gets "cancel".
-        CurrentMessageBox?.Tcs.TrySetResult(null);
         var tcs = new TaskCompletionSource<bool?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        CurrentMessageBox = new MessageBoxRequest(options, tcs);
+        lock (_gate)
+        {
+            // A newer box replaces an unanswered one; the old caller gets "cancel".
+            CurrentMessageBox?.Tcs.TrySetResult(null);
+            CurrentMessageBox = new MessageBoxRequest(options, tcs) { Sequence = ++_sequence };
+        }
         OnChanged?.Invoke();
         return tcs.Task;
+    }
+
+    /// <summary>As the other overload. The box closes and answers <c>null</c> when the token is cancelled.</summary>
+    public async Task<bool?> ShowMessageBoxAsync(MessageBoxOptions options, CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested) return null;
+        var answer = ShowMessageBoxAsync(options);
+        var request = CurrentMessageBox;
+        await using var _ = cancellationToken.Register(() => { if (request?.Tcs.Task == answer) ResolveMessageBox(request, null); });
+        return await answer;
     }
 
     /// <inheritdoc cref="ShowMessageBoxAsync(MessageBoxOptions)"/>
@@ -51,32 +79,39 @@ public class DialogService
             CancelText = cancelText,
         });
 
-    internal void Resolve(bool result)
+    // The request is named, so that a late answer to a replaced dialog can't close its successor.
+    internal void Resolve(ConfirmRequest request, bool result)
     {
-        var request = Current;
-        if (request is null)
+        lock (_gate)
         {
-            return;
+            if (!ReferenceEquals(Current, request)) return;
+            Current = null;
         }
-
-        Current = null;
         request.Tcs.TrySetResult(result);
         OnChanged?.Invoke();
     }
 
-    internal void ResolveMessageBox(bool? result)
+    internal void ResolveMessageBox(MessageBoxRequest request, bool? result)
     {
-        var request = CurrentMessageBox;
-        if (request is null) return;
-        CurrentMessageBox = null;
+        lock (_gate)
+        {
+            if (!ReferenceEquals(CurrentMessageBox, request)) return;
+            CurrentMessageBox = null;
+        }
         request.Tcs.TrySetResult(result);
         OnChanged?.Invoke();
     }
 }
 
-public record ConfirmRequest(string Title, string Message, string ConfirmText, string CancelText, TaskCompletionSource<bool> Tcs);
+public record ConfirmRequest(string Title, string Message, string ConfirmText, string CancelText, TaskCompletionSource<bool> Tcs)
+{
+    internal long Sequence { get; init; }
+}
 
-public record MessageBoxRequest(MessageBoxOptions Options, TaskCompletionSource<bool?> Tcs);
+public record MessageBoxRequest(MessageBoxOptions Options, TaskCompletionSource<bool?> Tcs)
+{
+    internal long Sequence { get; init; }
+}
 
 /// <summary>Options for <see cref="DialogService.ShowMessageBoxAsync(MessageBoxOptions)"/>.</summary>
 public sealed class MessageBoxOptions

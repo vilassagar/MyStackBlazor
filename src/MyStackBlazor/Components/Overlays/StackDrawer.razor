@@ -38,43 +38,19 @@
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
     private ElementReference _panel;
-    private IJSObjectReference? _module;
-    private readonly string _focusId = Guid.NewGuid().ToString("N");
-    private bool _active;
+    private ModalFocus? _focus;
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (IsOpen == _active) return;
-        try
-        {
-            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/MyStackBlazor/js/dialog.js");
-            if (IsOpen) await _module.InvokeVoidAsync("activate", _focusId, _panel);
-            else await _module.InvokeVoidAsync("deactivate", _focusId);
-            _active = IsOpen;
-        }
-        catch (JSDisconnectedException) { }
-    }
+    protected override Task OnAfterRenderAsync(bool firstRender) => (_focus ??= new(JS)).SyncAsync(IsOpen, _panel);
+
+    public ValueTask DisposeAsync() => _focus?.DisposeAsync() ?? default;
 
     private async Task OnKeyDown(KeyboardEventArgs args)
     {
         if (args.Key == "Escape" && CloseOnEscape)
         {
-            // Only the topmost modal handles Escape (including nested dialogs).
-            if (_module is not null && await _module.InvokeAsync<bool>("isTop", _focusId)) await Close();
+            // Only the topmost modal handles Escape, and only when no menu inside it is open.
+            if (_focus is not null && await _focus.OwnsEscapeAsync()) await Close();
         }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        try
-        {
-            if (_module is not null)
-            {
-                await _module.InvokeVoidAsync("deactivate", _focusId);
-                await _module.DisposeAsync();
-            }
-        }
-        catch (JSDisconnectedException) { }
     }
 
     private async Task Close()

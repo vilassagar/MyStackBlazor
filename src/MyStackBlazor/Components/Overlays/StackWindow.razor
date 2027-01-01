@@ -1,21 +1,32 @@
 @namespace MyStackBlazor.Components.Overlays
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 @if (IsOpen)
 {
     <div class="fixed inset-0 z-50 flex items-center justify-center @(Modal ? "bg-black/50" : "pointer-events-none")"
          @onclick="OnBackdropClick">
-        <div class="pointer-events-auto relative flex flex-col rounded-lg border bg-background shadow-xl @WidthClass @HeightClass @Class"
+        <div @ref="_panel"
+             role="dialog"
+             tabindex="-1"
+             aria-modal="@(Modal ? "true" : null)"
+             aria-label="@(Title is null ? AriaLabel : null)"
+             aria-labelledby="@(Title is null ? null : _titleId)"
+             @onkeydown="OnKeyDown"
+             @onkeydown:stopPropagation="true"
+             class="pointer-events-auto relative flex flex-col rounded-lg border bg-background shadow-xl @WidthClass @HeightClass @Class"
              @onclick:stopPropagation="true"
              @attributes="AdditionalAttributes">
             <!-- Title bar -->
             <div class="flex items-center justify-between border-b px-4 py-3">
-                <span class="font-semibold text-sm">@Title</span>
+                <span id="@_titleId" class="font-semibold text-sm">@Title</span>
                 @if (ShowCloseButton)
                 {
                     <button type="button"
-                            class="flex h-6 w-6 items-center justify-center rounded opacity-60 hover:opacity-100 focus:outline-hidden"
+                            class="flex h-6 w-6 items-center justify-center rounded opacity-60 hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring"
+                            aria-label="@Labels.Close"
                             @onclick="Close">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
@@ -34,17 +45,39 @@
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public RenderFragment? FooterContent { get; set; }
     [Parameter] public string? Title { get; set; }
+    /// <summary>Accessible name when there is no <see cref="Title"/>.</summary>
+    [Parameter] public string AriaLabel { get; set; } = "Window";
     [Parameter] public bool IsOpen { get; set; }
     [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
     [Parameter] public bool Modal { get; set; } = true;
+    [Parameter] public bool CloseOnEscape { get; set; } = true;
     [Parameter] public bool ShowCloseButton { get; set; } = true;
     [Parameter] public string Width { get; set; } = "md";
     [Parameter] public string? Height { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private readonly string _titleId = $"msb-window-{Guid.NewGuid():N}";
+    private ElementReference _panel;
+    private ModalFocus? _focus;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => (_focus ??= new(JS)).SyncAsync(IsOpen && Modal, _panel);
+
+    public ValueTask DisposeAsync() => _focus?.DisposeAsync() ?? default;
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key != "Escape" || !CloseOnEscape) return;
+        // A window that isn't modal shares the page, so it closes only on a key pressed inside it.
+        if (!Modal || (_focus is not null && await _focus.OwnsEscapeAsync())) await Close();
+    }
 
     private string WidthClass => Width switch
     {

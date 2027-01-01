@@ -17,7 +17,14 @@ namespace MyStackBlazor.UnitTests.Components;
 
 public class MessageBoxTests : TestContext
 {
-    public MessageBoxTests() => Services.AddScoped<DialogService>();
+    public MessageBoxTests()
+    {
+        Services.AddScoped<DialogService>();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var module = JSInterop.SetupModule("./_content/MyStackBlazor/js/dialog.js");
+        module.Mode = JSRuntimeMode.Loose;
+        module.Setup<bool>("isTop", _ => true).SetResult(true);
+    }
 
     [Fact]
     public async Task Service_MessageBox_Returns_False_For_No_Button()
