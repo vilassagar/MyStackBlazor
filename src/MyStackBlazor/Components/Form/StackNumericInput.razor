@@ -158,7 +158,7 @@
     private async Task Increment()
     {
         if (IsIncrementDisabled) return;
-        var next = (Value ?? 0) + Step;
+        var next = NumericText.Add(Value ?? 0, Step);
         if (!double.IsFinite(next)) next = double.MaxValue;
         await SetValueAsync(Clamp(next));
     }
@@ -166,7 +166,7 @@
     private async Task Decrement()
     {
         if (IsDecrementDisabled) return;
-        var next = (Value ?? 0) - Step;
+        var next = NumericText.Add(Value ?? 0, -Step);
         if (!double.IsFinite(next)) next = double.MinValue;
         await SetValueAsync(Clamp(next));
     }

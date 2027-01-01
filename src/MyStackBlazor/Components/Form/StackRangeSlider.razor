@@ -12,19 +12,19 @@
     <div class="relative h-5 w-full">
         <div class="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-muted w-full"></div>
         <div class="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-primary"
-             style="left:@(LowPct)%; width:@(HighPct - LowPct)%">
+             style="left:@(NumericText.Invariant(LowPct))%; width:@(NumericText.Invariant(HighPct - LowPct))%">
         </div>
 
         <input type="range"
-               min="@Min" max="@Max" step="@Step"
-               value="@LowValue"
+               min="@NumericText.Invariant(Min)" max="@NumericText.Invariant(Max)" step="@NumericText.Invariant(Step)"
+               value="@NumericText.Invariant(LowValue)"
                class="range-slider-thumb absolute h-full w-full cursor-pointer appearance-none bg-transparent"
-               style="z-index:@(LowValue >= HighValue - Step ? 5 : 3)"
+               style="z-index:@(LowValue >= NumericText.Add(HighValue, -Step) ? 5 : 3)"
                @oninput="OnLowInput" />
 
         <input type="range"
-               min="@Min" max="@Max" step="@Step"
-               value="@HighValue"
+               min="@NumericText.Invariant(Min)" max="@NumericText.Invariant(Max)" step="@NumericText.Invariant(Step)"
+               value="@NumericText.Invariant(HighValue)"
                class="range-slider-thumb absolute h-full w-full cursor-pointer appearance-none bg-transparent"
                style="z-index:4"
                @oninput="OnHighInput" />
@@ -58,9 +58,9 @@
 
     private async Task OnLowInput(ChangeEventArgs e)
     {
-        if (double.TryParse(e.Value?.ToString(), out var v))
+        if (NumericText.TryParseInvariant(e.Value, out var v))
         {
-            LowValue = Math.Min(v, HighValue - Step);
+            LowValue = Math.Min(v, NumericText.Add(HighValue, -Step));
             await LowValueChanged.InvokeAsync(LowValue);
             await RangeChanged.InvokeAsync((LowValue, HighValue));
         }
@@ -68,9 +68,9 @@
 
     private async Task OnHighInput(ChangeEventArgs e)
     {
-        if (double.TryParse(e.Value?.ToString(), out var v))
+        if (NumericText.TryParseInvariant(e.Value, out var v))
         {
-            HighValue = Math.Max(v, LowValue + Step);
+            HighValue = Math.Max(v, NumericText.Add(LowValue, Step));
             await HighValueChanged.InvokeAsync(HighValue);
             await RangeChanged.InvokeAsync((LowValue, HighValue));
         }
