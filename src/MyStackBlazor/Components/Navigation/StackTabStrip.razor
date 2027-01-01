@@ -43,6 +43,7 @@
                             aria-selected="@(active ? "true" : "false")"
                             aria-controls="@PanelId(current)"
                             aria-disabled="@(current.Disabled ? "true" : null)"
+                            aria-keyshortcuts="@(current.Closeable && !current.Disabled ? "Delete" : null)"
                             tabindex="@(active ? 0 : -1)"
                             class="@HeaderButtonCls(current, active)"
                             @onclick="() => SelectTabAsync(current, focus: false)">
@@ -58,8 +59,10 @@
 
                     @if (current.Closeable && !current.Disabled)
                     {
+                        @* A tablist may only contain tabs, so this is a pointer shortcut; Delete closes the focused tab. *@
                         <button type="button"
                                 tabindex="-1"
+                                aria-hidden="true"
                                 class="absolute end-1.5 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                                 aria-label="@($"Close {current.Title}".TrimEnd())"
                                 @onclick="() => CloseTabAsync(current)"
@@ -293,6 +296,12 @@
         if (usable.Count == 0) return;
 
         var current = ActiveTab is { } active ? usable.IndexOf(active) : -1;
+        if (e.Key == "Delete")
+        {
+            if (current >= 0 && usable[current].Closeable) await CloseTabAsync(usable[current]);
+            return;
+        }
+
         var (prevKey, nextKey) = IsVertical ? ("ArrowUp", "ArrowDown") : ("ArrowLeft", "ArrowRight");
 
         int? target = e.Key switch

@@ -36,7 +36,7 @@
 <!-- Select -->
 <CodeSample Title="Select" Code="@_selectCode">
     <div class="w-full max-w-sm">
-        <StackSelect @bind-Value="_framework" Placeholder="Choose a framework">
+        <StackSelect aria-label="Framework" @bind-Value="_framework" Placeholder="Choose a framework">
             <option value="blazor">Blazor</option>
             <option value="maui">MAUI Blazor</option>
             <option value="server">Blazor Server</option>
@@ -154,9 +154,9 @@
             <TextBoxPrefixTemplate>✉</TextBoxPrefixTemplate>
             <TextBoxSuffixTemplate>.com</TextBoxSuffixTemplate>
         </StackTextBox>
-        <StackNumericTextBox @bind-Value="_ntbPrice" Format="C2" Min="0m" Max="10000m" Step="0.5m" Decimals="2" />
-        <StackMaskedTextBox @bind-Value="_mtbPhone" Mask="(999) 000-0000" ShowClearButton />
-        <StackNumericTextBox @bind-Value="_ntbPercent" Format="P0" Min="0d" Max="1d" Step="0.05d" />
+        <StackNumericTextBox AriaLabel="Price" @bind-Value="_ntbPrice" Format="C2" Min="0m" Max="10000m" Step="0.5m" Decimals="2" />
+        <StackMaskedTextBox AriaLabel="Phone" @bind-Value="_mtbPhone" Mask="(999) 000-0000" ShowClearButton />
+        <StackNumericTextBox AriaLabel="Percentage" @bind-Value="_ntbPercent" Format="P0" Min="0d" Max="1d" Step="0.05d" />
         <div class="sm:col-span-2">
             <StackTextarea @bind-Value="_taNotes" AutoSize ShowCounter MaxLength="200" Rows="2" Placeholder="Notes (grows as you type)" />
         </div>
@@ -262,11 +262,11 @@
     <div class="w-full max-w-sm space-y-4">
         <div>
             <p class="text-sm font-medium mb-2">Volume: @_volume%</p>
-            <StackSlider @bind-Value="_volume" Min="0" Max="100" Step="5" />
+            <StackSlider aria-label="Volume" @bind-Value="_volume" Min="0" Max="100" Step="5" />
         </div>
         <div>
             <p class="text-sm font-medium mb-2">Brightness: @_brightness%</p>
-            <StackSlider @bind-Value="_brightness" Min="0" Max="100" Step="10" />
+            <StackSlider aria-label="Brightness" @bind-Value="_brightness" Min="0" Max="100" Step="10" />
         </div>
     </div>
 </CodeSample>
@@ -550,17 +550,17 @@
              Description="Native HTML &lt;select&gt; with consistent Tailwind styling. Use Size for sm / md / lg."
              Code="@_nativeSelectCode">
     <div class="w-full max-w-sm space-y-3">
-        <StackNativeSelect Size="sm" Placeholder="Small — pick a colour" @bind-Value="_nativeColor">
+        <StackNativeSelect aria-label="Colour" Size="sm" Placeholder="Small — pick a colour" @bind-Value="_nativeColor">
             <option value="red">Red</option>
             <option value="green">Green</option>
             <option value="blue">Blue</option>
         </StackNativeSelect>
-        <StackNativeSelect Placeholder="Medium — pick a framework" @bind-Value="_nativeFramework">
+        <StackNativeSelect aria-label="Framework" Placeholder="Medium — pick a framework" @bind-Value="_nativeFramework">
             <option value="blazor">Blazor</option>
             <option value="react">React</option>
             <option value="vue">Vue</option>
         </StackNativeSelect>
-        <StackNativeSelect Size="lg" Placeholder="Large — pick a country" @bind-Value="_nativeCountry">
+        <StackNativeSelect aria-label="Country" Size="lg" Placeholder="Large — pick a country" @bind-Value="_nativeCountry">
             <option value="us">United States</option>
             <option value="uk">United Kingdom</option>
             <option value="au">Australia</option>
@@ -633,13 +633,13 @@
              Code="@_enumCode">
     <div class="w-full max-w-sm space-y-6">
         <div>
-            <StackLabel>Status (Select)</StackLabel>
-            <StackEnumInput TEnum="DemoStatus" @bind-Value="_status" />
+            <StackLabel For="status-select">Status (Select)</StackLabel>
+            <StackEnumInput id="status-select" TEnum="DemoStatus" @bind-Value="_status" />
             <p class="text-sm text-muted-foreground mt-1">Selected: <strong>@_status</strong></p>
         </div>
         <div>
             <StackLabel>Status (Radio)</StackLabel>
-            <StackEnumInput TEnum="DemoStatus" Mode="Radio" @bind-Value="_statusRadio" />
+            <StackEnumInput aria-label="Status" TEnum="DemoStatus" Mode="Radio" @bind-Value="_statusRadio" />
             <p class="text-sm text-muted-foreground mt-1">Selected: <strong>@_statusRadio</strong></p>
         </div>
     </div>
@@ -723,7 +723,7 @@
         <StackTextBox @bind-Value="email" ShowClearButton InputMode="email">
             <TextBoxPrefixTemplate>✉</TextBoxPrefixTemplate>
         </StackTextBox>
-        <StackNumericTextBox @bind-Value="price" Format="C2" Min="0m" Max="10000m" Step="0.5m" Decimals="2" />
+        <StackNumericTextBox AriaLabel="Price" @bind-Value="price" Format="C2" Min="0m" Max="10000m" Step="0.5m" Decimals="2" />
         <StackMaskedTextBox @bind-Value="phone" Mask="(999) 000-0000" />
         <StackTextarea @bind-Value="notes" AutoSize ShowCounter MaxLength="200" />
         """;
@@ -1022,7 +1022,7 @@
         """;
 
     private const string _selectCode = """
-        <StackSelect @bind-Value="_framework" Placeholder="Choose a framework">
+        <StackSelect aria-label="Framework" @bind-Value="_framework" Placeholder="Choose a framework">
             <option value="blazor">Blazor</option>
             <option value="maui">MAUI Blazor</option>
         </StackSelect>
@@ -1034,7 +1034,7 @@
         """;
 
     private const string _sliderCode = """
-        <StackSlider @bind-Value="_volume" Min="0" Max="100" Step="5" />
+        <StackSlider aria-label="Volume" @bind-Value="_volume" Min="0" Max="100" Step="5" />
         """;
 
     private const string _radioCode = """
@@ -1149,7 +1149,7 @@
         """;
 
     private const string _nativeSelectCode = """
-        <StackNativeSelect Placeholder="Pick a framework" @bind-Value="_framework">
+        <StackNativeSelect aria-label="Framework" Placeholder="Pick a framework" @bind-Value="_framework">
             <option value="blazor">Blazor</option>
             <option value="react">React</option>
         </StackNativeSelect>

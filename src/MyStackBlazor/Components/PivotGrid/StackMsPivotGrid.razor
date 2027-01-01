@@ -302,7 +302,8 @@
 
             <div class="flex items-center gap-1.5">
                 <!-- Page size -->
-                <select class="rounded border border-input bg-background px-2 py-1 text-xs focus:outline-hidden focus:ring-1 focus:ring-ring me-2"
+                <select aria-label="Rows per page"
+                        class="rounded border border-input bg-background px-2 py-1 text-xs focus:outline-hidden focus:ring-1 focus:ring-ring me-2"
                         value="@_pageSize"
                         @onchange="OnPageSizeChange">
                     <option value="10">10 / page</option>

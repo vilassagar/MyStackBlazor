@@ -30,19 +30,19 @@
 
             <form @onsubmit:preventDefault @onsubmit="Submit" class="space-y-5">
                 <div>
-                    <label class="mb-1.5 block text-sm font-medium text-foreground">Email</label>
-                    <input type="email" @bind="_email" required autocomplete="email"
+                    <label for="@($"{_uid}-email")" class="mb-1.5 block text-sm font-medium text-foreground">Email</label>
+                    <input id="@($"{_uid}-email")" type="email" @bind="_email" required autocomplete="email"
                            class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                 </div>
                 <div>
                     <div class="mb-1.5 flex items-center justify-between">
-                        <label class="text-sm font-medium text-foreground">Password</label>
+                        <label for="@($"{_uid}-password")" class="text-sm font-medium text-foreground">Password</label>
                         @if (!string.IsNullOrEmpty(ForgotPasswordHref))
                         {
                             <a href="@ForgotPasswordHref" class="text-xs text-primary hover:underline">Forgot password?</a>
                         }
                     </div>
-                    <input type="password" @bind="_password" required autocomplete="current-password"
+                    <input id="@($"{_uid}-password")" type="password" @bind="_password" required autocomplete="current-password"
                            class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
                 </div>
 
@@ -64,6 +64,8 @@
 </div>
 
 @code {
+    private readonly string _uid = $"msb-login-{Guid.NewGuid():N}";
+
     [Parameter] public string   Title              { get; set; } = "Sign in";
     [Parameter] public string?  Subtitle           { get; set; } = "Welcome back! Please enter your details.";
     [Parameter] public string?  Brand              { get; set; }

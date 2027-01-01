@@ -45,4 +45,7 @@ public sealed partial record MsText
 
     public string ResizePanes { get; init; } = "Resize panes";
     public string ResizePanels { get; init; } = "Resize panels";
+
+    public string CountryCode { get; init; } = "Country code";
+    public string Results { get; init; } = "Results";
 }

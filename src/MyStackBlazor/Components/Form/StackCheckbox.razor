@@ -3,7 +3,7 @@
 <div class="flex items-center space-x-3">
     <button type="button"
             role="checkbox"
-            id="@Id"
+            id="@ButtonId"
             aria-checked="@Checked.ToString().ToLower()"
             disabled="@Disabled"
             class="@ComputedClass"
@@ -18,7 +18,7 @@
     </button>
     @if (Label is not null)
     {
-        <label for="@Id" class="text-sm font-medium leading-snug peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer select-none" @onclick="Toggle">
+        <label for="@ButtonId" class="text-sm font-medium leading-snug peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer select-none">
             @Label
         </label>
     }
@@ -32,6 +32,10 @@
     [Parameter] public string? Label { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    // The label needs an id to point at; its click then reaches the button once, through the browser.
+    private readonly string _autoId = $"msb-checkbox-{Guid.NewGuid():N}";
+    private string? ButtonId => Id ?? (Label is not null ? _autoId : null);
 
     private string ComputedClass =>
         $"peer h-4 w-4 shrink-0 rounded-sm border-2 border-input ring-offset-background " +

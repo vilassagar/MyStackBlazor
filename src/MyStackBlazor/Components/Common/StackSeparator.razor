@@ -1,7 +1,7 @@
 @namespace MyStackBlazor.Components.Common
 
 <div role="@(Decorative ? "none" : "separator")"
-     aria-orientation="@(Orientation == "vertical" ? "vertical" : null)"
+     aria-orientation="@(!Decorative && Orientation == "vertical" ? "vertical" : null)"
      class="@ComputedClass"
      @attributes="AdditionalAttributes">
     @if (ChildContent is not null)
