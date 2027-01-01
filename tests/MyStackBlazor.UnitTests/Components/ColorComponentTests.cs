@@ -118,7 +118,7 @@ public class ColorGradientTests : TestContext
         value.Should().Be("rgb(200, 0, 0)");
         cut.FindAll("input[aria-label=Opacity]").Should().BeEmpty();
 
-        cut.Find("button[aria-label='Switch input format']").Click();
+        cut.Find("button[aria-label^='Switch input format']").Click();
         await cut.Find("input[aria-label=Hex]").ChangeAsync(new ChangeEventArgs { Value = "0080ff" });
         value.Should().Be("rgb(0, 128, 255)");
     }

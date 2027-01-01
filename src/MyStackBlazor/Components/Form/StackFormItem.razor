@@ -82,7 +82,7 @@
 
     private bool IsEnabled => Enabled && (Form?.Enabled ?? true);
     private string EditorId => Id ?? $"{Form?.Uid}-{Field}";
-    private string Label => LabelText ?? (_property is not null ? FormEditorFactory.Label(_property) : Field ?? "");
+    internal string Label => LabelText ?? (_property is not null ? FormEditorFactory.Label(_property) : Field ?? "");
 
     private List<string> Messages =>
         Form is not null && Field is not null

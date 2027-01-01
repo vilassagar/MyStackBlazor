@@ -35,7 +35,7 @@
           aria-disabled="@(IsDisabled ? "true" : null)"
           aria-readonly="@(ReadOnly ? "true" : null)"
           aria-invalid="@(IsInvalid ? "true" : null)"
-          aria-label="@AriaLabel"
+          aria-label="@(AriaLabel ?? (AriaLabelledBy is null ? DefaultText : null))"
           aria-labelledby="@AriaLabelledBy"
           aria-describedby="@AriaDescribedBy"
           class="@TriggerCls"

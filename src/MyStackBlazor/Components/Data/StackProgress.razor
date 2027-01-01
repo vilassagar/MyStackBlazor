@@ -6,7 +6,7 @@
          aria-valuemin="@(Indeterminate ? null : "0")"
          aria-valuemax="@(Indeterminate ? null : Max.ToString(System.Globalization.CultureInfo.InvariantCulture))"
          aria-valuenow="@(Indeterminate ? null : Value.ToString(System.Globalization.CultureInfo.InvariantCulture))"
-         aria-label="@AriaLabel"
+         aria-label="@(AriaLabel ?? Labels.Progress)"
          class="@($"relative inline-flex items-center justify-center {ColorTextClass} {Class}".Trim())"
          style="@($"width:{CircleSize}px;height:{CircleSize}px")"
          @attributes="AdditionalAttributes">
@@ -30,7 +30,7 @@ else
          aria-valuemin="@(Indeterminate ? null : "0")"
          aria-valuemax="@(Indeterminate ? null : Max.ToString(System.Globalization.CultureInfo.InvariantCulture))"
          aria-valuenow="@(Indeterminate ? null : Value.ToString(System.Globalization.CultureInfo.InvariantCulture))"
-         aria-label="@AriaLabel"
+         aria-label="@(AriaLabel ?? Labels.Progress)"
          class="@($"relative {BarHeight} w-full overflow-hidden rounded-full bg-secondary {Class}".Trim())"
          @attributes="AdditionalAttributes">
         @if (Indeterminate)
@@ -52,6 +52,10 @@ else
 }
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public double Value { get; set; }
     [Parameter] public double Max { get; set; } = 100;
 
@@ -67,6 +71,7 @@ else
     [Parameter] public double Thickness { get; set; } = 4;
     /// <summary>Show the percentage inside the ring (circular only).</summary>
     [Parameter] public bool ShowLabel { get; set; }
+    /// <summary>What is progressing, for screen readers, for example "Uploading photo.png". Defaults to "Progress".</summary>
     [Parameter] public string? AriaLabel { get; set; }
     /// <summary>Custom content inside the ring (circular only).</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

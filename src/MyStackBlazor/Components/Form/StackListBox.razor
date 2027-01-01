@@ -1,32 +1,51 @@
 @namespace MyStackBlazor.Components.Form
 @typeparam TItem
+@inject IJSRuntime JS
 
-<div class="overflow-auto rounded-md border-2 border-input @Class"
+@* One tab stop: the arrow keys, Home and End move the active option, Enter or Space picks it. *@
+<div @ref="_listRef"
+     id="@_listId"
+     role="listbox"
+     tabindex="0"
+     aria-label="@(AriaLabel ?? (AriaLabelledBy is null ? Labels.Options : null))"
+     aria-labelledby="@AriaLabelledBy"
+     aria-multiselectable="@(MultiSelect ? "true" : null)"
+     aria-activedescendant="@(_focused && ActiveIndex is int a ? OptionId(a) : null)"
+     class="group overflow-auto rounded-md border-2 border-input focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background @Class"
      style="height:@Height"
+     @onfocus="() => _focused = true"
+     @onblur="() => _focused = false"
+     @onkeydown="OnKeyDownAsync"
      @attributes="AdditionalAttributes">
-    @if (Items is not null)
+    @for (var i = 0; i < _items.Count; i++)
     {
-        @foreach (var item in Items)
-        {
-            var current = item;
-            var selected = IsSelected(current);
+        var index = i;
+        var current = _items[i];
+        var selected = IsSelected(current);
 
-            <div class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm transition-colors @(selected ? "bg-primary text-primary-foreground" : "hover:bg-accent")"
-                 @onclick="() => SelectItem(current)">
-                @if (ItemTemplate is not null)
-                {
-                    @ItemTemplate(current)
-                }
-                else
-                {
-                    @(ItemLabel?.Invoke(current) ?? current?.ToString())
-                }
-            </div>
-        }
+        <div id="@OptionId(index)"
+             role="option"
+             aria-selected="@(selected ? "true" : "false")"
+             data-index="@index"
+             class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm transition-colors @(selected ? "bg-primary text-primary-foreground" : "hover:bg-accent") @(_focused && ActiveIndex == index ? "group-focus-visible:outline-2 group-focus-visible:-outline-offset-4 group-focus-visible:outline-current" : "")"
+             @onclick="() => PickAsync(index)">
+            @if (ItemTemplate is not null)
+            {
+                @ItemTemplate(current)
+            }
+            else
+            {
+                @(ItemLabel?.Invoke(current) ?? current?.ToString())
+            }
+        </div>
     }
 </div>
 
 @code {
+    // Built-in words, translatable through a cascading MsText (see MsText for how to provide one).
+    [CascadingParameter] public MyStackBlazor.MsText? BuiltInText { get; set; }
+    private MyStackBlazor.MsText Labels => BuiltInText ?? MyStackBlazor.MsText.Default;
+
     [Parameter] public IEnumerable<TItem>? Items { get; set; }
     [Parameter] public TItem? Value { get; set; }
     [Parameter] public EventCallback<TItem?> ValueChanged { get; set; }
@@ -36,8 +55,75 @@
     [Parameter] public Func<TItem, string?>? ItemLabel { get; set; }
     [Parameter] public RenderFragment<TItem>? ItemTemplate { get; set; }
     [Parameter] public string Height { get; set; } = "200px";
+    /// <summary>Name for screen readers. Defaults to "Options".</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string? AriaLabelledBy { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private static readonly string[] HandledKeys = ["ArrowUp", "ArrowDown", "Home", "End", " ", "Enter"];
+
+    private readonly string _listId = $"msb-listbox-{Guid.NewGuid():N}";
+    private ElementReference _listRef;
+    private List<TItem> _items = [];
+    private int? _active;
+    private bool _focused;
+    private bool _scrollPending;
+
+    private string OptionId(int index) => $"{_listId}-{index}";
+
+    // Until the arrow keys are used, the active option is the first selected one, or the first.
+    private int? ActiveIndex
+    {
+        get
+        {
+            if (_items.Count == 0) return null;
+            if (_active is int a) return Math.Min(a, _items.Count - 1);
+            return Math.Max(0, _items.FindIndex(IsSelected));
+        }
+    }
+
+    protected override void OnParametersSet() => _items = Items?.ToList() ?? [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            // Keep these keys from scrolling the page as well.
+            if (firstRender) await JS.InvokeVoidAsync("MyStackBlazor.dropDownPreventKeys", _listRef, HandledKeys);
+            if (_scrollPending && ActiveIndex is int active)
+            {
+                _scrollPending = false;
+                await JS.InvokeVoidAsync("MyStackBlazor.dropDownScrollIntoView", _listId, active);
+            }
+        }
+        catch { /* prerendering or a closed page: no JS */ }
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (ActiveIndex is not int active) return;
+        switch (e.Key)
+        {
+            case "ArrowDown": Move(active + 1); break;
+            case "ArrowUp":   Move(active - 1); break;
+            case "Home":      Move(0); break;
+            case "End":       Move(_items.Count - 1); break;
+            case " " or "Enter": await PickAsync(active); break;
+        }
+    }
+
+    private void Move(int index)
+    {
+        _active = Math.Clamp(index, 0, _items.Count - 1);
+        _scrollPending = true;
+    }
+
+    private Task PickAsync(int index)
+    {
+        _active = index;
+        return SelectItem(_items[index]);
+    }
 
     private bool IsSelected(TItem item)
     {

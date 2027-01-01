@@ -3,7 +3,8 @@
 
 <div class="relative">
     <div @ref="_containerEl"
-         class="@($"flex flex-col gap-4 overflow-y-auto {Class}".Trim())"
+         class="@($"flex flex-col gap-4 overflow-y-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring {Class}".Trim())"
+         tabindex="0"
          @onscroll="HandleScroll"
          @attributes="AdditionalAttributes">
         @ChildContent

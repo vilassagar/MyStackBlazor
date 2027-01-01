@@ -85,7 +85,7 @@
     @if (ShowValue && (Value > 0 || _hovered > 0))
     {
         <span class="ms-2 text-sm tabular-nums text-muted-foreground">
-            @((_hovered > 0 ? _hovered : Value).ToString("0.#"))<span class="text-muted-foreground/50">/@Max</span>
+            @((_hovered > 0 ? _hovered : Value).ToString("0.#"))<span class="text-muted-foreground">/@Max</span>
         </span>
     }
 </div>

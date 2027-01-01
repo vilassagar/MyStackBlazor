@@ -782,7 +782,7 @@
         var cls = "group overflow-hidden rounded-md border border-black/10 text-start text-xs shadow-sm outline-hidden transition-shadow " +
                   "hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 " +
                   (compact ? "relative block w-full px-1.5 py-0.5 " : "px-1.5 py-1 ") +
-                  (color is null ? "bg-primary text-primary-foreground " : "text-white ") +
+                  (color is null ? "bg-primary text-primary-foreground " : ContrastText.ClassFor(color) + " ") +
                   (draggable ? "cursor-move " : "cursor-pointer ") +
                   extra;
         var style = positionStyle + (color is null ? "" : $"background-color:{color};");
@@ -818,14 +818,15 @@
                 </div>
                 @if (!compact)
                 {
-                    <div class="truncate opacity-85">@time</div>
+                    @* The space keeps the title and time apart as words in the element's text. *@
+                    <div class="truncate">@(" " + time)</div>
                 }
             }
             @if (AllowDelete)
             {
                 <button type="button"
                         tabindex="-1"
-                        class="absolute end-0.5 top-0.5 hidden h-4 w-4 items-center justify-center rounded-full bg-black/25 text-white hover:bg-black/40 group-hover:flex group-focus-visible:flex"
+                        class="absolute end-0.5 top-0.5 hidden h-4 w-4 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/75 group-hover:flex group-focus-visible:flex"
                         aria-label="@($"Delete {title}")"
                         @onclick="() => RequestDeleteAsync(occ)"
                         @onclick:stopPropagation="true">

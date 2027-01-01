@@ -91,11 +91,11 @@
                                 <tr class="hover:bg-muted/30 transition-colors">
                                     <td class="px-5 py-3 font-mono text-xs text-muted-foreground">@tx.Id</td>
                                     <td class="px-5 py-3 font-medium text-foreground">@tx.Account</td>
-                                    <td class="px-5 py-3 font-semibold @(tx.Debit ? "text-red-500" : "text-green-600")">@(tx.Debit ? "-" : "+")@tx.Amount</td>
+                                    <td class="px-5 py-3 font-semibold @(tx.Debit ? "text-red-700 dark:text-red-400" : "text-green-700 dark:text-green-400")">@(tx.Debit ? "-" : "+")@tx.Amount</td>
                                     <td class="px-5 py-3 text-muted-foreground">@tx.Method</td>
                                     <td class="px-5 py-3 text-muted-foreground">@tx.Date</td>
                                     <td class="px-5 py-3">
-                                        <span class="rounded-full px-2 py-0.5 text-xs font-semibold @(tx.Status == "Completed" ? "bg-green-500/10 text-green-600" : tx.Status == "Pending" ? "bg-yellow-500/10 text-yellow-600" : "bg-red-500/10 text-red-500")">
+                                        <span class="rounded-full px-2 py-0.5 text-xs font-semibold @(tx.Status == "Completed" ? "bg-green-500/10 text-green-800 dark:text-green-400" : tx.Status == "Pending" ? "bg-yellow-500/10 text-yellow-800 dark:text-yellow-400" : "bg-red-500/10 text-red-700 dark:text-red-400")">
                                             @tx.Status
                                         </span>
                                     </td>

@@ -50,7 +50,7 @@
                                 <div>
                                     <div class="mb-1 flex justify-between text-xs">
                                         <span class="text-muted-foreground">@dept</span>
-                                        <span class="font-medium @(warn ? "text-red-500" : "text-foreground")">@pct</span>
+                                        <span class="font-medium @(warn ? "text-red-700 dark:text-red-400" : "text-foreground")">@pct</span>
                                     </div>
                                     <div class="h-2 overflow-hidden rounded-full bg-muted">
                                         <div class="h-full rounded-full @(warn ? "bg-red-400" : "bg-primary/50")" style="width:@pct"></div>
@@ -89,9 +89,9 @@
                                     <td class="px-5 py-3 text-muted-foreground">@apt.Type</td>
                                     <td class="px-5 py-3">
                                         <span class="rounded-full px-2 py-0.5 text-xs font-semibold
-                                            @(apt.Status == "Confirmed" ? "bg-green-500/10 text-green-600" :
+                                            @(apt.Status == "Confirmed" ? "bg-green-500/10 text-green-800 dark:text-green-400" :
                                               apt.Status == "In Progress" ? "bg-blue-500/10 text-blue-600" :
-                                              "bg-yellow-500/10 text-yellow-600")">
+                                              "bg-yellow-500/10 text-yellow-800 dark:text-yellow-400")">
                                             @apt.Status
                                         </span>
                                     </td>

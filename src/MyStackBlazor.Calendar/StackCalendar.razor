@@ -131,7 +131,7 @@
                                         class="flex flex-col items-center justify-center rounded-full py-0.5 text-[11px] transition-colors
                                                @(isSel ? "bg-primary text-primary-foreground font-semibold" :
                                                  day.Date == DateTime.Today ? "border border-primary text-primary font-semibold" :
-                                                 isOther ? "text-muted-foreground/30" : "hover:bg-accent")"
+                                                 isOther ? "text-muted-foreground" : "hover:bg-accent")"
                                         @onclick="@(() => NavigateToDate(day))">
                                     @day.Day
                                     @if (hasDot && !isSel)
@@ -288,7 +288,7 @@
                                     var leftPct = se.StartCol * 100.0 / 7;
                                     var widthPct = (se.EndCol - se.StartCol + 1) * 100.0 / 7;
                                     var isStart = se.Event.Start.Date >= week[0].Date;
-                                    <div class="absolute truncate rounded px-1.5 text-[11px] font-medium text-white cursor-pointer hover:opacity-90 z-10"
+                                    <div class="absolute truncate rounded px-1.5 text-[11px] font-medium @ColorText(se.Event.Color) cursor-pointer hover:opacity-90 z-10"
                                          draggable="true"
                                          style="left: calc(@(Pct(leftPct))% + 2px); width: calc(@(Pct(widthPct))% - 4px); top: @(se.Row * SpanRowPx + 2)px; height: @(SpanRowPx - 2)px; line-height: @(SpanRowPx - 2)px; @ColorBg(se.Event.Color)"
                                          @ondragstart="@(() => StartDrag(se.Event))"
@@ -320,7 +320,7 @@
                                         <div class="mb-0.5 flex justify-center">
                                             <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium
                                                          @(day.Date == DateTime.Today ? "bg-primary text-primary-foreground" :
-                                                           isOtherMonth ? "text-muted-foreground/30" : "text-foreground")">
+                                                           isOtherMonth ? "text-muted-foreground" : "text-foreground")">
                                                 @day.Day
                                             </span>
                                         </div>
@@ -391,7 +391,7 @@
                                 @foreach (var evt in WeekViewAllDay.Where(e => e.Start.Date <= day.Date && e.End.Date >= day.Date))
                                 {
                                     var capturedEvt = evt;
-                                    <div class="mb-0.5 truncate rounded px-1 text-[11px] font-medium text-white cursor-pointer hover:opacity-90"
+                                    <div class="mb-0.5 truncate rounded px-1 text-[11px] font-medium @ColorText(evt.Color) cursor-pointer hover:opacity-90"
                                          style="@ColorBg(evt.Color)"
                                          @onclick:stopPropagation="true"
                                          @onclick="@(() => OpenDetailModal(capturedEvt))">
@@ -517,7 +517,7 @@
                                 @foreach (var evt in wwAllDay.Where(e => e.Start.Date <= day.Date && e.End.Date >= day.Date))
                                 {
                                     var capturedEvt = evt;
-                                    <div class="mb-0.5 truncate rounded px-1 text-[11px] font-medium text-white cursor-pointer hover:opacity-90"
+                                    <div class="mb-0.5 truncate rounded px-1 text-[11px] font-medium @ColorText(evt.Color) cursor-pointer hover:opacity-90"
                                          style="@ColorBg(evt.Color)"
                                          @onclick:stopPropagation="true"
                                          @onclick="@(() => OpenDetailModal(capturedEvt))">
@@ -634,7 +634,7 @@
                             @foreach (var evt in DayViewAllDay)
                             {
                                 var capturedEvt = evt;
-                                <div class="truncate rounded px-2 py-0.5 text-xs font-medium text-white cursor-pointer hover:opacity-90"
+                                <div class="truncate rounded px-2 py-0.5 text-xs font-medium @ColorText(evt.Color) cursor-pointer hover:opacity-90"
                                      style="@ColorBg(evt.Color)"
                                      @onclick:stopPropagation="true"
                                      @onclick="@(() => OpenDetailModal(capturedEvt))">
@@ -780,7 +780,7 @@
                                         if (slot == -1) { slot = rowTrack.Count; rowTrack.Add(evtEnd); }
                                         var topPx = 4 + slot * 22;
                                         var capturedEvt = evt;
-                                        <div class="absolute truncate rounded px-1.5 text-[10px] font-medium text-white cursor-pointer hover:opacity-90 z-10"
+                                        <div class="absolute truncate rounded px-1.5 text-[10px] font-medium @ColorText(evt.Color) cursor-pointer hover:opacity-90 z-10"
                                              style="left: @(leftPx)px; width: @(widthPx)px; top: @(topPx)px; height: 18px; line-height: 18px; @ColorBg(evt.Color)"
                                              title="@evt.Title — @(evt.AllDay ? "All day" : $"{evt.Start:h:mm tt} – {evt.End:h:mm tt}")"
                                              @onclick="@(() => OpenDetailModal(capturedEvt))">
@@ -832,7 +832,7 @@
                                             var capturedDay = day;
                                             <button type="button"
                                                     class="relative flex flex-col items-center justify-center rounded py-0.5 text-[11px] transition-colors
-                                                           @(isOther ? "text-muted-foreground/20 pointer-events-none" :
+                                                           @(isOther ? "text-muted-foreground pointer-events-none" :
                                                              isToday ? "bg-primary text-primary-foreground font-semibold rounded-full" :
                                                              "hover:bg-accent")"
                                                     disabled="@isOther"
@@ -1738,6 +1738,9 @@
 
     private ColorDef GetColor(string? key)
         => _colors.FirstOrDefault(c => c.Key == key) ?? _colors[0];
+
+    // White or black, whichever is readable on the event colour.
+    private string ColorText(string? color) => ContrastText.ClassFor(GetColor(color).Hex);
 
     private string ColorBg(string? color)
         => $"background-color: {GetColor(color).Hex};";

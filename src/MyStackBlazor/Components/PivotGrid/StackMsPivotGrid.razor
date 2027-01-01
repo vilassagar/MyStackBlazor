@@ -21,7 +21,7 @@
                 </svg>
                 <input type="text"
                        class="h-8 w-full rounded-md border border-input bg-background ps-8 pe-8 text-sm
-                              placeholder:text-muted-foreground/60 focus:outline-hidden focus:ring-2 focus:ring-ring transition-shadow"
+                              placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring transition-shadow"
                        placeholder="Search all columns…"
                        value="@_globalSearch"
                        @oninput="OnGlobalSearch" />
@@ -189,7 +189,7 @@
                                 <div class="relative">
                                     <input type="text"
                                            class="h-6 w-full rounded border border-input bg-muted/30 px-2 pe-6 text-xs
-                                                  placeholder:text-muted-foreground/50 focus:outline-hidden focus:ring-1 focus:ring-ring focus:bg-background transition-colors"
+                                                  placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-ring focus:bg-background transition-colors"
                                            placeholder="@col.Title…"
                                            value="@filterVal"
                                            @oninput="@(e => SetColumnFilter(capturedKey, e.Value?.ToString() ?? ""))" />

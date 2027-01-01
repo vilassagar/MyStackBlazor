@@ -25,7 +25,7 @@
 <div class="@($"relative inline-flex w-full flex-col {Class}".TrimEnd())" style="@(Width is null ? null : $"width:{Width}")" @attributes="AdditionalAttributes">
 
     <!-- ── Tags + input ──────────────────────────────────────────── -->
-    <div class="@BoxCls" @onclick="OnBoxClickAsync">
+    <div class="@BoxCls" role="@(IsDisabled ? "group" : null)" aria-disabled="@(IsDisabled ? "true" : null)" @onclick="OnBoxClickAsync">
         <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1 py-1">
             @if (_selected.Count > 0 && TagMode == MultiSelectTagMode.Single)
             {

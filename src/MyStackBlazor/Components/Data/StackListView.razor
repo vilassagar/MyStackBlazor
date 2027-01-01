@@ -1,7 +1,8 @@
 @namespace MyStackBlazor.Components.Data
 @typeparam TItem
 
-<div class="overflow-auto rounded-md border @Class"
+<div class="overflow-auto rounded-md border focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @Class"
+     tabindex="@(Height is not null ? "0" : null)"
      style="@(Height is not null ? $"height:{Height}" : "")"
      role="@(GroupBy is not null ? "list" : null)"
      @attributes="AdditionalAttributes">
