@@ -57,6 +57,36 @@ public class MessageBoxTests : TestContext
     }
 
     [Fact]
+    public async Task Confirm_Host_Renders_The_Requested_Title_And_Message()
+    {
+        var svc = Services.GetRequiredService<DialogService>();
+        var cut = RenderComponent<StackConfirmDialogHost>();
+        await cut.InvokeAsync(() => { _ = svc.ConfirmAsync("Delete item?", "This action cannot be undone."); });
+
+        var dialog = cut.Find("[role=alertdialog]");
+        cut.Find("#" + dialog.GetAttribute("aria-labelledby")).TextContent.Should().Be("Delete item?");
+        cut.Find("#" + dialog.GetAttribute("aria-describedby")).TextContent.Should().Be("This action cannot be undone.");
+    }
+
+    [Fact]
+    public async Task Newer_Confirm_Cancels_The_Unanswered_One()
+    {
+        var svc = Services.GetRequiredService<DialogService>();
+        var cut = RenderComponent<StackConfirmDialogHost>();
+        Task<bool> first = null!, second = null!;
+        await cut.InvokeAsync(() => { first = svc.ConfirmAsync("First?", "1", "Delete"); });
+        await cut.InvokeAsync(() => { second = svc.ConfirmAsync("Second?", "2", "Delete"); });
+
+        (await first.WaitAsync(TimeSpan.FromSeconds(5))).Should().BeFalse();
+        second.IsCompleted.Should().BeFalse();
+        cut.Find("[role=alertdialog] h2").TextContent.Should().Be("Second?");
+
+        cut.FindAll("button").Single(b => b.TextContent.Trim() == "Delete").Click();
+        (await second.WaitAsync(TimeSpan.FromSeconds(5))).Should().BeTrue();
+        cut.FindAll("[role=alertdialog]").Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Declarative_ShowAsync_Renders_Custom_Content_And_Resolves_True()
     {
         var cut = RenderComponent<StackMessageBox>(p => p

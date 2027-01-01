@@ -11,8 +11,14 @@ public class DialogService
 
     public event Action? OnChanged;
 
+    /// <summary>
+    /// Shows a confirmation dialog. Completes with <c>true</c> when confirmed, or <c>false</c> when cancelled
+    /// or replaced by a newer confirmation. Requires <c>&lt;StackConfirmDialogHost /&gt;</c> in the layout.
+    /// </summary>
     public Task<bool> ConfirmAsync(string title, string message, string confirmText = "Continue", string cancelText = "Cancel")
     {
+        // A newer confirmation replaces an unanswered one; the old caller gets "cancel".
+        Current?.Tcs.TrySetResult(false);
         var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         Current = new ConfirmRequest(title, message, confirmText, cancelText, tcs);
         OnChanged?.Invoke();
